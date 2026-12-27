@@ -1,0 +1,28 @@
+name: Bug report
+description: Describe a reproducible problem in English or Chinese.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Please use fictional data. For a privacy or security issue use private vulnerability reporting instead.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Environment
+      description: Version, source or Docker install, operating system, browser and language. Include the provider type only when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Try the bundled recording where possible. Leave out passwords, API keys, real transcripts, server URLs, share links and voice samples.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Include sanitized error codes or screenshots if helpful.
+    validations:
+      required: true
