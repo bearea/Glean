@@ -34,8 +34,8 @@ export default function ApiKeysSheet({
 }) {
   const [keys, setKeys] = useState<Key[]>([]),
     [loading, setLoading] = useState(true),
-    [name, setName] = useState('Codex'),
-    [days, setDays] = useState(0),
+    [name, setName] = useState('Glean CLI'),
+    [days, setDays] = useState(30),
     [importAllowed, setImportAllowed] = useState(false),
     [pending, setPending] = useState(false),
     [created, setCreated] = useState<Created | null>(null),
