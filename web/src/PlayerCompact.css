@@ -1,0 +1,92 @@
+.adaptive-player {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+.adaptive-player-full {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear;
+  transform: translateY(0);
+  opacity: 1;
+}
+.adaptive-player[data-compact='true'] > .adaptive-player-full {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+.compact-play-circle {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translate(-50%, 10px) scale(0.9);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  min-height: 60px;
+  border: 1px solid var(--dark-line, #ffffffb3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-raised, color-mix(in srgb, var(--surface, #fff) 95%, transparent));
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--no-decoration, 0 4px 18px #202c3c30, 0 1px 5px #202c3c14);
+  color: var(--ink);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.compact-play-circle > svg {
+  flex-shrink: 0;
+}
+.compact-play-circle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+.compact-play-circle:disabled {
+  color: var(--secondary);
+}
+.adaptive-player[data-compact='true'] > .compact-play-circle {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0) scale(1);
+  pointer-events: auto;
+}
+.playback-bar:has(.adaptive-player[data-compact='true']) {
+  background: transparent;
+  border-top-color: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.playback-bar:has(.adaptive-player[data-compact='true']):before {
+  opacity: 0;
+}
+@media (max-width: 1179px) {
+  .minutes-open .playback-bar:has(.adaptive-player) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .minutes-open .playback-bar .compact-play-circle {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adaptive-player[data-compact='true'] > .adaptive-player-full,
+  .adaptive-player-full,
+  .compact-play-circle {
+    transition: none;
+  }
+}

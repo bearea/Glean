@@ -1,0 +1,24 @@
+@media (max-width: 760px) {
+  [data-sheet-motion] {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  [data-sheet-motion].is-pulling {
+    will-change: translate;
+  }
+  [data-sheet-motion]:not(:has(> .sheet-grab, > .sv2-grab))::before {
+    content: '';
+    display: block;
+    flex-shrink: 0;
+    width: 32px;
+    height: 4px;
+    border-radius: 4px;
+    margin: 9px auto 6px;
+    background: color-mix(in srgb, var(--secondary) 35%, transparent);
+  }
+  .detail-back-moving {
+    background: var(--surface);
+    box-shadow: var(--no-decoration, -12px 0 32px #17243b1c);
+    backface-visibility: hidden;
+  }
+}

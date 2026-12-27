@@ -1,0 +1,66 @@
+.chat-activity {
+  width: min(100%, 460px);
+  margin: 2px 0 12px;
+  padding: 5px 10px;
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--bg) 85%, var(--surface));
+  color: var(--secondary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+}
+.chat-activity-toggle {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  color: inherit;
+}
+.chat-activity-toggle > span {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+}
+.chat-activity-toggle > small {
+  font-size: 10px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chat-activity ol {
+  list-style: none;
+  padding: 2px 0 7px;
+  margin: 0;
+}
+.chat-activity li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 2px;
+  line-height: 1.6;
+}
+.chat-activity li > span {
+  flex: 1;
+  min-width: 0;
+}
+.chat-activity li small {
+  font-size: inherit;
+}
+.chat-activity li[data-state='running'] {
+  color: var(--blue);
+}
+.chat-activity li[data-state='completed'] > svg:first-child {
+  color: var(--success, #438b73);
+}
+.chat-activity li > svg {
+  flex-shrink: 0;
+}
+.chat-activity li[data-state='failed'],
+.chat-activity li[data-state='cancelled'] {
+  color: var(--warning, #9b763f);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-activity .spin {
+    animation: none;
+  }
+}

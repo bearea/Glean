@@ -1,0 +1,220 @@
+/* Approved permanent switches: timer/actions above, two independent inputs below. */
+.recorder-bar.recorder-mix {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 165px) auto;
+  gap: 14px 12px;
+  padding: 15px 22px 12px;
+  border: 1px solid color-mix(in srgb, var(--surface) 75%, transparent);
+  border-radius: 22px;
+  background: var(--surface-overlay, color-mix(in srgb, var(--surface) 82%, transparent));
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+  box-shadow: var(
+    --no-decoration,
+    0 8px 32px #16202b0c,
+    inset 0 1px 0 color-mix(in srgb, var(--surface) 80%, transparent)
+  );
+}
+.recorder-mix .recorder-time {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  width: auto;
+  max-width: none;
+  flex-wrap: nowrap;
+}
+.recorder-mix .recorder-time strong {
+  font-size: calc(22px * var(--app-font-scale, 1));
+  min-width: 0;
+}
+.recorder-mix .recorder-time small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.recorder-mix .level-meter {
+  grid-column: 2;
+  grid-row: 1;
+}
+.recorder-mix .recorder-controls {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+}
+.recorder-mix .recorder-controls > .recorder-pause {
+  background: var(--bg) !important;
+}
+.recorder-mix .recorder-controls > .recorder-finish {
+  background: var(--action-fill) !important;
+  color: var(--on-action) !important;
+}
+.recording-sources {
+  grid-column: 1/-1;
+  min-width: 0;
+  width: 100%;
+}
+.recording-source-row {
+  display: flex;
+  gap: 10px;
+}
+.recording-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--soft) 80%, transparent);
+  color: var(--dark-secondary, #547bd0);
+  font-size: calc(14px * var(--app-font-scale, 1));
+  font-weight: 400;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.recording-source > svg {
+  flex-shrink: 0;
+}
+.recording-source[aria-pressed='true'] {
+  color: var(--error-ink, #c45157);
+  background: #fbefefd9;
+}
+.recording-source:disabled {
+  opacity: 0.55;
+}
+.recording-source-state {
+  margin-left: auto;
+  font-size: calc(12px * var(--app-font-scale, 1));
+  width: 3em;
+  text-align: right;
+  flex-shrink: 0;
+}
+.recording-source-meter {
+  position: relative;
+  flex: 1;
+  min-width: 12px;
+  max-width: 52px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.recording-source-meter > i {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  border-radius: inherit;
+  transform-origin: left center;
+  transition: transform 90ms linear;
+}
+.recording-source-note {
+  min-height: 18px;
+  margin-top: 9px;
+  color: var(--secondary);
+  font-size: calc(12px * var(--app-font-scale, 1));
+  line-height: 1.5;
+}
+.mixed-capture-controls {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.mixed-capture-controls p {
+  flex: 1 0 100%;
+  min-height: 3em;
+  margin: 0;
+  color: var(--secondary);
+  font-size: calc(13px * var(--app-font-scale, 1));
+  line-height: 1.5;
+}
+.mixed-capture-controls .button {
+  min-height: 44px;
+}
+@media (min-width: 761px) {
+  .detail-main:has(.recorder-mix) {
+    padding-bottom: 180px;
+  }
+  .recorder-bar.recorder-mix {
+    bottom: 18px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .recorder-mix .recorder-time small {
+    font-size: calc(12px * var(--app-font-scale, 1));
+  }
+}
+@media (max-width: 1100px) {
+  .recorder-bar.recorder-mix {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .recorder-mix .recorder-controls {
+    grid-column: 2;
+  }
+}
+@media (max-width: 760px) {
+  .recorder-bar.recorder-mix {
+    height: auto;
+    min-height: 0;
+    padding: 12px;
+    gap: 14px 8px;
+  }
+  .main:has(.recorder-bar.recorder-mix) {
+    padding-top: calc(170px + env(safe-area-inset-top));
+  }
+  .recorder-mix .recorder-time small {
+    display: none;
+  }
+  .recorder-mix .recorder-controls {
+    gap: 6px;
+  }
+  .recorder-mix .recording-source {
+    padding: 10px 8px;
+    gap: 6px;
+    font-size: calc(12px * var(--app-font-scale, 1));
+  }
+  .recorder-mix .recording-source-meter {
+    display: none;
+  }
+  .recorder-mix .recording-source-status {
+    width: 15px;
+    height: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .recorder-mix .recorder-time strong {
+    font-size: calc(18px * var(--app-font-scale, 1));
+  }
+  .recorder-mix .recorder-controls > .recorder-finish {
+    width: 44px;
+    min-width: 44px;
+  }
+  .recorder-mix .recorder-controls {
+    gap: 4px;
+  }
+  .recorder-mix .recording-source-row {
+    gap: 6px;
+  }
+  .recorder-mix .recording-source {
+    gap: 5px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .recording-source {
+    color: var(--secondary);
+  }
+  .recording-source[aria-pressed='true'] {
+    color: var(--danger);
+    background: var(--status-recording-bg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recording-source-meter > i {
+    transition: none;
+  }
+}

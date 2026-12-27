@@ -1,0 +1,122 @@
+/* Thin native controls, independently of the reading-scroll state machine. */
+.playback-bar:has(.adaptive-player) {
+  padding-left: 16px;
+  padding-right: 16px;
+  background: var(--surface-overlay, color-mix(in srgb, var(--surface) 98%, var(--ink)));
+  border-top: 0;
+  padding-top: 6px;
+  padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  box-shadow: none;
+}
+.adaptive-player .native-player-controls {
+  height: 52px;
+  min-height: 52px;
+  max-width: 640px;
+  margin: 0 auto;
+  grid-template-columns: 56px minmax(44px, 1fr) 52px minmax(44px, 1fr) 56px;
+  gap: 0;
+}
+.adaptive-player .native-play-buttons {
+  display: contents;
+}
+.adaptive-player .native-play-buttons > .play-circle {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  justify-self: center;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  color: var(--ink);
+  padding: 0;
+}
+.adaptive-player .native-play-buttons > .play-circle:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
+}
+.adaptive-player .native-play-buttons > .play-circle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+.adaptive-player .native-play-buttons > .icon {
+  height: 52px;
+  min-height: 44px;
+  width: 44px;
+  min-width: 44px;
+  justify-self: center;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  color: var(--ink);
+}
+.adaptive-player .native-play-buttons > .icon:hover {
+  background: transparent;
+}
+.adaptive-player .native-play-buttons > .icon > small {
+  top: 37px;
+  font-size: calc(8px * var(--app-font-scale, 1));
+  line-height: calc(10px * var(--app-font-scale, 1));
+  font-weight: 400;
+  color: var(--secondary);
+}
+.adaptive-player .native-play-buttons > .icon > svg {
+  transform: translateY(-3px);
+  opacity: 0.78;
+}
+.adaptive-player .speed-control {
+  width: 56px;
+  height: 52px;
+}
+.adaptive-player .speed-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1px;
+  width: 56px;
+  height: 52px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: calc(13px * var(--app-font-scale, 1));
+  font-weight: 500;
+  letter-spacing: -0.2px;
+}
+.adaptive-player .speed-trigger > sup {
+  font-size: calc(6px * var(--app-font-scale, 1));
+  line-height: calc(10px * var(--app-font-scale, 1));
+  align-self: center;
+  transform: translateY(-4px);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.adaptive-player .native-player-times {
+  width: 52px;
+  min-width: 52px;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  text-align: right;
+  color: var(--secondary);
+  font-variant-numeric: tabular-nums;
+}
+.adaptive-player .native-player-times strong,
+.adaptive-player .native-player-times span {
+  font-size: calc(11px * var(--app-font-scale, 1));
+  font-weight: 400;
+  line-height: calc(13px * var(--app-font-scale, 1));
+}
+.adaptive-player .native-player-times span {
+  border: 0;
+  padding-top: 0;
+}
+.adaptive-player .speed-popover {
+  bottom: 54px;
+}

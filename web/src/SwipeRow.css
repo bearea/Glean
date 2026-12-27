@@ -1,0 +1,105 @@
+.swipe-row {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  touch-action: pan-y;
+  min-width: 0;
+  margin-bottom: 12px;
+}
+.swipe-content {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+  border-radius: inherit;
+  min-width: 0;
+}
+.swipe-content > .ios-record-card {
+  width: 100%;
+  margin-bottom: 0;
+}
+.swipe-delete-action {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 76px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--error-ink, white);
+  background: var(--error-surface, #d85d6b);
+  font-size: calc(11px * var(--app-font-scale, 1));
+}
+.swipe-row.is-open > .swipe-content {
+  transform: translateX(-76px);
+}
+.swipe-delete-action:disabled {
+  opacity: 0.35;
+}
+.swipe-row.conversation-swipe {
+  border-radius: 12px;
+  margin-bottom: 4px;
+}
+.conversation-swipe .swipe-content {
+  background: var(--surface);
+}
+.conversation-swipe .conversation-row {
+  margin: 0;
+}
+.conversation-swipe .swipe-delete-action {
+  width: 70px;
+}
+.conversation-swipe.is-open > .swipe-content {
+  transform: translateX(-70px);
+}
+@media (min-width: 761px) {
+  .swipe-row > .swipe-content {
+    transform: none !important;
+  }
+  .swipe-content > .ios-record-card {
+    padding-right: 62px;
+  }
+  .swipe-content > .conversation-row {
+    padding-right: 40px;
+  }
+  .swipe-delete-action {
+    z-index: 2;
+    top: calc(50% - 22px);
+    bottom: auto;
+    right: 8px;
+    width: 44px !important;
+    height: 44px;
+    min-width: 44px;
+    background: transparent;
+    color: var(--error-ink, #bc7180);
+    border-radius: 12px;
+  }
+  .swipe-delete-action:hover {
+    background: var(--surface-selected, #d85d6b12);
+  }
+  .swipe-delete-action > span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-content {
+    transition: none;
+  }
+}
+.swipe-row {
+  flex-shrink: 0;
+}
+.swipe-content .ios-record-card {
+  width: 100%;
+  margin-bottom: 0;
+}
+@media (min-width: 761px) {
+  .swipe-content .ios-record-card {
+    padding-right: 62px;
+  }
+}

@@ -1,0 +1,64 @@
+.pull-refresh-library > .pull-refresh-indicator {
+  position: fixed;
+  left: var(--refresh-center-x, 50vw);
+  top: var(--refresh-center-y, 50dvh);
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  z-index: 90;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  color: var(--secondary);
+}
+.ios-refresh-spinner {
+  position: relative;
+  display: block;
+  width: 26px;
+  height: 26px;
+}
+.ios-refresh-spinner > i {
+  position: absolute;
+  left: 12px;
+  top: 1px;
+  width: 2px;
+  height: 6px;
+  transform-origin: 1px 12px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.15;
+  animation: ios-refresh-leaf 1s linear infinite;
+}
+@keyframes ios-refresh-leaf {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.12;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pull-refresh-library > .pull-refresh-indicator {
+    transition: none;
+  }
+  .ios-refresh-spinner > i {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+.pull-refresh-content {
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+.pull-refresh-content.is-dragging {
+  transition: none;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pull-refresh-content {
+    transition: none;
+  }
+}

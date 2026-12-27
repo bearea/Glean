@@ -1,0 +1,250 @@
+.detail-header {
+  display: contents;
+}
+.live-follow-slot {
+  display: contents;
+}
+
+/* Desktop capture has three flow regions. The dock's actual height, including
+   source switches, reduces the transcript viewport instead of covering it. */
+@media (min-width: 761px) {
+  .main.detail-main.recording-detail {
+    height: 100dvh;
+    min-height: 0;
+    max-width: none;
+    padding: 16px 28px 18px;
+    overflow: hidden;
+  }
+  .recording-detail > .workspace-content {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .recording-detail .detail-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 16px;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .recording-detail .detail-toolbar-slot {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .recording-detail .ios-detail-toolbar {
+    height: 44px;
+    min-height: 44px;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .recording-detail .ios-detail-toolbar:before {
+    display: none;
+  }
+  .recording-detail .detail-heading {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+  }
+  .recording-detail .detail-heading > div {
+    width: 100%;
+  }
+  .recording-detail .detail-heading h1 {
+    font-size: calc(22px * var(--app-font-scale, 1));
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .recording-detail .detail-heading .eyebrow,
+  .recording-detail .detail-heading .subtitle {
+    display: none;
+  }
+  .recording-detail .recording-status {
+    grid-column: 1;
+    grid-row: 2;
+    min-width: 0;
+    margin: 0;
+    min-height: 24px;
+    flex-wrap: wrap;
+  }
+  .recording-detail .recording-voiceprint-slot {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+  .recording-detail .recording-folder-target,
+  .recording-detail .detail-search {
+    grid-column: 1/-1;
+    margin: 0;
+    max-width: none;
+  }
+  .recording-detail .workspace-content > .alert,
+  .recording-detail .workspace-content > .summary-banner {
+    flex-shrink: 0;
+    margin: 0;
+  }
+  .recording-detail .live-detail-grid {
+    display: flex;
+    align-items: stretch;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+  .recording-detail .live-detail-grid > .transcript-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .recording-detail .transcript-header {
+    flex-shrink: 0;
+    gap: 14px;
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: 6px 146px 6px 22px;
+  }
+  .recording-detail .transcript-header h2 {
+    flex: 1;
+  }
+  .recording-detail .transcript-header > span {
+    white-space: nowrap;
+  }
+  .recording-detail .transcript-body {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 24px 24px;
+  }
+  .recording-detail .transcript-empty {
+    flex: 1;
+    min-height: 0;
+  }
+  .recording-detail .live-tail {
+    position: static;
+    flex-shrink: 0;
+    padding: 8px 22px;
+    min-height: 32px;
+    box-sizing: border-box;
+  }
+  .recording-detail .live-follow-slot {
+    position: absolute;
+    top: 6px;
+    right: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 110px;
+    width: 110px;
+    min-height: 44px;
+  }
+  .recording-detail .live-follow-slot .live-follow-button {
+    position: static;
+    transform: none;
+    min-height: 44px;
+    padding: 0 10px;
+    gap: 5px;
+    box-shadow: none;
+    white-space: nowrap;
+    font-size: calc(12px * var(--app-font-scale, 1));
+  }
+  .recording-detail .recorder-bar {
+    position: static;
+    inset: auto;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 860px;
+    min-height: 0;
+    height: auto;
+    margin: 0 auto;
+    padding: 12px 22px;
+    box-sizing: border-box;
+    align-self: center;
+    border: 1px solid color-mix(in srgb, var(--surface) 75%, transparent);
+    border-radius: 22px;
+    background: var(--surface-overlay, color-mix(in srgb, var(--surface) 82%, transparent));
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    backdrop-filter: blur(28px) saturate(150%);
+    box-shadow: var(
+      --no-decoration,
+      0 8px 32px #16202b0c,
+      inset 0 1px 0 color-mix(in srgb, var(--surface) 80%, transparent)
+    );
+  }
+  .recording-detail .recorder-bar.recorder-mix {
+    max-width: 680px;
+  }
+  .recording-detail .recorder-bar:not(.recorder-mix) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 165px) auto;
+    gap: 8px 12px;
+  }
+  .recording-detail .recorder-time {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    flex-wrap: nowrap;
+  }
+  .recording-detail .level-meter {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .recording-detail .recorder-controls {
+    grid-column: 3;
+    grid-row: 1;
+    margin: 0;
+  }
+  .recording-detail .capture-live-sources {
+    grid-column: 1/-1;
+    grid-row: 2;
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    gap: 4px 12px;
+  }
+  .recording-detail .capture-live-sources > small {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .main.detail-main.recording-detail {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .recording-detail .recorder-bar,
+  .recording-detail .recorder-bar:not(.recorder-mix) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .recording-detail .recorder-controls {
+    grid-column: 2;
+  }
+}

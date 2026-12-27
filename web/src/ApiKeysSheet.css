@@ -1,0 +1,135 @@
+.api-keys-sheet {
+  height: min(780px, 90dvh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.api-keys-sheet > header {
+  flex-shrink: 0;
+}
+.api-keys-sheet > .sheet-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.api-key-intro {
+  padding: 5px 0 18px;
+}
+.api-key-intro > svg {
+  color: var(--blue);
+}
+.api-key-intro h3 {
+  font-size: 20px;
+  margin: 10px 0 7px;
+}
+.api-key-intro p,
+.api-key-created p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--secondary);
+  margin: 0;
+}
+.api-key-form,
+.api-key-created {
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--surface);
+}
+.api-key-form {
+  display: grid;
+  gap: 14px;
+}
+.api-key-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.api-key-form input,
+.api-key-form select,
+.api-key-created input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-input, var(--bg));
+  color: var(--ink);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;
+}
+.api-key-form > .button {
+  justify-content: center;
+  min-height: 44px;
+}
+.api-key-created > strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: var(--blue);
+}
+.api-key-created input {
+  margin: 12px 0;
+  font-family: monospace;
+}
+.api-key-created > .text-button {
+  margin-left: 12px;
+  min-height: 44px;
+}
+.api-key-list-heading {
+  font-size: 14px;
+  margin: 24px 0 12px;
+}
+.api-key-list {
+  min-height: 142px;
+  border-radius: 20px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.api-key-placeholder {
+  min-height: 142px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.api-key-row {
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.api-key-row + .api-key-row {
+  border-top: 1px solid var(--line);
+}
+.api-key-row > svg {
+  margin-top: 3px;
+  color: var(--secondary);
+  flex-shrink: 0;
+}
+.api-key-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.api-key-row strong,
+.api-key-row code,
+.api-key-row small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.api-key-row strong {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.api-key-row code,
+.api-key-row small {
+  font-size: 11px;
+  color: var(--secondary);
+  line-height: 1.8;
+}

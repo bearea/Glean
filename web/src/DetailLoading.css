@@ -1,0 +1,161 @@
+/* The same detail DOM stays mounted throughout read/error/retry. Known navigation
+   metadata is shown immediately; new transcript content can grow below its anchor. */
+.instant-detail {
+  overflow-anchor: none;
+}
+.instant-detail .detail-heading > div {
+  flex: 1;
+  min-width: 0;
+}
+.instant-detail .detail-heading h1 {
+  height: auto;
+  min-height: 0;
+  max-height: 3em;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.instant-detail .detail-heading .subtitle {
+  height: 18px;
+  line-height: calc(18px * var(--app-font-scale, 1));
+  margin-top: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.instant-detail .detail-heading .detail-copy-button {
+  flex-shrink: 0;
+}
+.transcript-header > .detail-load-status {
+  height: 44px;
+  min-height: 44px;
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+}
+.detail-load-status .stable-slot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.detail-load-status .stable-slot-loading,
+.detail-load-status .stable-slot-error {
+  min-width: 0;
+  max-width: 100%;
+}
+.detail-load-status .stable-slot-error > span {
+  min-width: 0;
+}
+.instant-detail .detail-heading {
+  margin-bottom: 12px;
+}
+.detail-read-complete {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.instant-detail .transcript-card {
+  min-height: 366px;
+}
+.instant-detail .transcript-header {
+  gap: 12px;
+  height: 76px;
+  min-height: 76px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.detail-transcript-placeholder {
+  min-height: 290px;
+  padding: 20px 0;
+  box-sizing: border-box;
+}
+.detail-transcript-placeholder > p {
+  font-size: calc(13px * var(--app-font-scale, 1));
+  color: var(--secondary);
+  line-height: calc(22px * var(--app-font-scale, 1));
+  margin: 0 0 24px;
+}
+.detail-skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 100%;
+  padding-top: 2px;
+}
+.detail-skeleton-lines > i {
+  display: block;
+  max-width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--soft);
+}
+.instant-detail .playback-bar {
+  height: calc(64px + env(safe-area-inset-bottom));
+  min-height: calc(64px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.detail-audio-placeholder {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+}
+.instant-detail .detail-help {
+  min-height: 18px;
+}
+.instant-detail .detail-grid {
+  min-height: 0;
+}
+@media (min-width: 1180px) {
+  .instant-detail .detail-heading h1 {
+    height: auto;
+    min-height: 0;
+    max-height: 2.9em;
+    line-height: 1.45;
+  }
+  .instant-detail .detail-transcript-placeholder {
+    padding: 20px 0;
+  }
+}
+
+.detail-file-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  width: 100%;
+  font-size: calc(11px * var(--app-font-scale, 1));
+  color: var(--secondary);
+}
+.detail-file-state > span {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.detail-file-state > button {
+  min-height: 44px;
+  min-width: 64px;
+  flex-shrink: 0;
+  color: var(--blue);
+}
+
+.instant-detail .transcript-header > h2,
+.instant-detail .transcript-version-tabs {
+  flex-shrink: 0;
+}
+
+.detail-read-count {
+  font-size: calc(10px * var(--app-font-scale, 1));
+  color: var(--muted-ink, #98a3b2);
+  white-space: nowrap;
+}

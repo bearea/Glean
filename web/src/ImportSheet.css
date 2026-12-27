@@ -1,0 +1,201 @@
+.manuscript-import-sheet {
+  width: min(640px, 100%);
+  max-height: min(90dvh, 850px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.manuscript-import-sheet > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: 12px 18px;
+}
+.import-header-slot {
+  width: 44px;
+}
+.manuscript-import-choices,
+.manuscript-import-form {
+  padding: 8px 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.manuscript-import-choices > button {
+  width: 100%;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  border: 0;
+  border-radius: 16px;
+  background: var(--surface, #f5f6fa);
+  padding: 14px 18px;
+  margin-bottom: 12px;
+  color: inherit;
+}
+.manuscript-import-choices span {
+  display: grid;
+  gap: 5px;
+}
+.manuscript-import-choices small,
+.import-capability-note,
+.import-count,
+.import-file-name {
+  font-size: 13px;
+  color: var(--muted, #737782);
+}
+.manuscript-import-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.manuscript-import-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.manuscript-import-form input:not([type='file']),
+.manuscript-import-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--border, var(--control-line, #e3e5ea));
+  border-radius: 12px;
+  background: var(--surface-input, var(--surface, #f5f6fa));
+  padding: 12px;
+  color: inherit;
+  font: inherit;
+  min-height: 44px;
+}
+.manuscript-import-form textarea {
+  height: clamp(180px, 32dvh, 340px);
+  resize: none;
+  white-space: pre-wrap;
+  overflow: auto;
+}
+.import-file-picker {
+  min-height: 44px;
+  justify-content: center;
+}
+.import-file-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  height: 18px;
+}
+.import-count {
+  height: 18px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.import-capability-note {
+  margin: 0;
+  min-height: 20px;
+}
+.import-error {
+  min-height: 38px;
+  font-size: 13px;
+  color: var(--danger, #b44747);
+}
+.import-submit {
+  min-height: 48px;
+  justify-content: center;
+}
+.plain-text-transcript .plain-transcript {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 1em;
+}
+.plain-text-transcript .search-match {
+  background: var(--search-hit, rgba(255, 210, 80, 0.22));
+  border-radius: 4px;
+}
+.record-source-tag {
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  color: var(--muted, #737782);
+}
+.detail-main.text-material .detail-content {
+  padding-bottom: 24px;
+}
+.detail-main.text-material .insights {
+  padding-bottom: 0;
+}
+
+.main.detail-main.text-material {
+  --player-height: 0px;
+  padding-bottom: 24px;
+}
+.main.detail-main.text-material .transcript-body {
+  max-height: none;
+}
+.main.detail-main.text-material .plain-text-transcript {
+  padding-top: 20px;
+}
+
+.plain-text-transcript .plain-transcript {
+  padding: 0;
+  margin: 0;
+  min-height: 1lh;
+}
+/* Keep editable and preview text at Safari's non-zooming input size, including small app text. */
+.manuscript-import-form input:not([type='file']),
+.manuscript-import-form textarea {
+  font-size: max(16px, calc(16px * var(--app-font-scale, 1)));
+  line-height: 1.65;
+}
+
+.link-import-progress {
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.link-import-progress progress {
+  width: 100%;
+}
+.recording-source-link {
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+.recording-source-link a {
+  color: var(--blue);
+}
+
+.markdown-transcript .assistant-markdown {
+  font-size: calc(15px * var(--app-font-scale, 1));
+  line-height: 2;
+}
+.markdown-transcript .assistant-markdown p {
+  white-space: pre-wrap;
+}
+.markdown-transcript .assistant-markdown h1 {
+  font-size: 1.5em;
+}
+.markdown-transcript .assistant-markdown h2 {
+  font-size: 1.3em;
+}
+.markdown-transcript .assistant-markdown h3 {
+  font-size: 1.15em;
+}
+.markdown-transcript .assistant-markdown h4,
+.markdown-transcript .assistant-markdown h5,
+.markdown-transcript .assistant-markdown h6 {
+  font-size: 1em;
+  line-height: 1.6;
+  margin: 16px 0 8px;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .markdown-transcript .assistant-markdown {
+    font-size: calc(17px * var(--app-font-scale, 1));
+    line-height: 1.9;
+  }
+}

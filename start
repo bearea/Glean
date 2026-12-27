@@ -1,0 +1,18 @@
+#!/bin/sh
+# Local source installation. Runs one process on loopback and keeps data in server/.data.
+set -eu
+cd "$(dirname "$0")"
+for tool in node npm uv ffmpeg ffprobe; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "Missing $tool. See README.md for prerequisites." >&2
+        exit 1
+    fi
+done
+(
+    cd web
+    npm ci --no-audit --no-fund
+    npm run build
+)
+cd server
+uv sync --locked --python 3.12 --no-dev
+exec .venv/bin/python -m glean "$@"

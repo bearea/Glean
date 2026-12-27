@@ -1,0 +1,248 @@
+/* Same-speaker turns stay separate articles for timing, editing and culling. */
+.grouped-transcript .grouped-utterance {
+  margin-top: 24px;
+  margin-bottom: 0;
+}
+.grouped-transcript .grouped-utterance:first-of-type {
+  margin-top: 18px;
+}
+.grouped-transcript .grouped-utterance.same-speaker-continuation {
+  margin-top: 6px;
+}
+.grouped-transcript .utterance-meta {
+  min-height: 26px;
+  height: 26px;
+  gap: 7px;
+}
+.grouped-transcript .grouped-utterance .utterance-meta > .time-link {
+  margin-left: auto;
+  min-height: 44px;
+  margin-top: -9px;
+  margin-bottom: -9px;
+  font-size: calc(10px * var(--app-font-scale, 1));
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  min-width: 44px;
+  justify-content: flex-end;
+  padding: 0 10px 0 5px;
+}
+.grouped-transcript .same-speaker-continuation .utterance-meta {
+  min-height: 20px;
+  height: 20px;
+}
+.grouped-transcript .same-speaker-continuation .time-link {
+  margin-top: -12px;
+  margin-bottom: -12px;
+}
+.grouped-transcript .grouped-utterance .utterance-meta + .utterance-text {
+  margin-top: 4px;
+}
+.grouped-transcript .utterance-text {
+  -webkit-touch-callout: none;
+}
+.grouped-transcript .context-selected {
+  background: var(--soft);
+  border-radius: 9px;
+}
+[data-cull-transcript='true'] > .utterance.context-selected {
+  content-visibility: visible;
+}
+.transcript-action-toast {
+  position: fixed;
+  z-index: 280;
+  bottom: calc(var(--player-height, 87px) + 24px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--no-decoration, 0 5px 24px #15283c26);
+  color: var(--ink);
+  font-size: calc(13px * var(--app-font-scale, 1));
+  pointer-events: none;
+}
+.transcript-timeline {
+  position: fixed;
+  right: 2px;
+  top: calc(150px + env(safe-area-inset-top));
+  bottom: calc(var(--player-height, 87px) + 24px + env(safe-area-inset-bottom));
+  width: 28px;
+  z-index: 34;
+  padding: 10px 11px;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.transcript-timeline:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+.timeline-rail {
+  position: relative;
+  width: 4px;
+  height: 100%;
+  margin: auto;
+  background: #edf0f4;
+  border-radius: 2px;
+}
+.timeline-rail > svg {
+  position: absolute;
+  inset: 0;
+  width: 4px;
+  height: 100%;
+  overflow: visible;
+  stroke: #bdc7d3;
+  stroke-width: 3.5;
+  stroke-linecap: butt;
+  fill: none;
+  pointer-events: none;
+}
+.timeline-rail line {
+  vector-effect: non-scaling-stroke;
+}
+.timeline-rail > .timeline-played {
+  stroke: #7e8ea2;
+}
+.timeline-thumb {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--dark-line, #aab4c0);
+  border-radius: 50%;
+  background: var(--surface);
+  pointer-events: none;
+}
+.timeline-preview {
+  position: absolute;
+  right: 15px;
+  transform: translateY(-50%);
+  font-size: calc(11px * var(--app-font-scale, 1));
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--no-decoration, 0 3px 12px #15283c14);
+  padding: 6px 9px;
+  border-radius: 9px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (hover: none) {
+  .grouped-transcript .utterance-text {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+@media (max-width: 1179px) {
+  .minutes-open .transcript-timeline {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@media (max-height: 600px) {
+  .transcript-timeline {
+    top: calc(95px + env(safe-area-inset-top));
+    bottom: calc(var(--player-height, 87px) + 12px);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .timeline-rail {
+    background: var(--surface-input);
+  }
+  .timeline-rail > svg {
+    stroke: var(--control-line);
+  }
+  .timeline-rail > .timeline-played {
+    stroke: var(--secondary);
+  }
+  .timeline-thumb {
+    border-color: var(--line);
+  }
+}
+
+.timeline-rail > svg {
+  opacity: 0.48;
+}
+.timeline-rail > .timeline-played {
+  opacity: 0.95;
+}
+.timeline-rail line.speaker-0 {
+  stroke: #738ac5;
+}
+.timeline-rail line.speaker-1 {
+  stroke: #a08cba;
+}
+.timeline-rail line.speaker-2 {
+  stroke: #70948e;
+}
+/* Reserve a separate mobile lane: paragraph hit areas stop before the axis. */
+@media (max-width: 1179px) {
+  .transcript-card .grouped-transcript {
+    padding-right: 12px;
+  }
+}
+
+.transcript-card:has(> .grouped-transcript) > .transcript-header {
+  padding-right: 36px;
+}
+@media (max-width: 1179px) {
+  .transcript-card:has(> .grouped-transcript) > .transcript-header {
+    padding-right: 22px;
+  }
+}
+/* Keep the text inset identical before and after selection, without shifting the right edge. */
+@media (max-width: 1179px) {
+  .transcript-card .grouped-transcript .grouped-utterance {
+    padding-left: 6px;
+  }
+}
+
+.detail-toolbar-slot {
+  display: flow-root;
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .detail-main .detail-toolbar-slot {
+    height: calc(61px + env(safe-area-inset-top));
+    margin-bottom: 20px;
+  }
+  .detail-main .detail-toolbar-slot > .ios-detail-toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: none;
+    height: calc(61px + env(safe-area-inset-top));
+    margin: 0;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+    z-index: 35;
+    background: var(--surface);
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+  .detail-main .detail-toolbar-slot > .ios-detail-toolbar:before {
+    box-shadow: none;
+  }
+}
+
+/* The transcript axis provides browsing; suppress duplicate native scrollbars only here. */
+html:has(.detail-main),
+body:has(.detail-main),
+.detail-main,
+.detail-main .transcript-card {
+  scrollbar-width: none;
+}
+html:has(.detail-main)::-webkit-scrollbar,
+body:has(.detail-main)::-webkit-scrollbar,
+.detail-main::-webkit-scrollbar,
+.detail-main .transcript-card::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

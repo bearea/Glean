@@ -1,0 +1,95 @@
+.caption-import {
+  display: grid;
+  gap: 18px;
+  padding: 14px 24px 28px;
+  overflow-y: auto;
+}
+.caption-import p,
+.caption-import small,
+.caption-example small {
+  line-height: 1.65;
+  margin: 0;
+  color: var(--secondary);
+}
+.caption-import label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.caption-import label svg {
+  color: var(--blue);
+}
+.caption-import input {
+  grid-column: 1/-1;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #c7ccd5);
+  color: var(--ink);
+  background: var(--surface-input);
+}
+.caption-import input::file-selector-button {
+  border: 0;
+  border-radius: 8px;
+  margin-right: 12px;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: var(--surface, #fff);
+  cursor: pointer;
+}
+.caption-example {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 16px 0 0;
+}
+.caption-import [role='alert'],
+.caption-example [role='alert'] {
+  color: var(--danger, #c53d27);
+  font-size: 14px;
+}
+.caption-example .button,
+.caption-import .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+}
+.transcript-empty.audio-only-empty {
+  overflow-y: auto;
+  max-height: 100%;
+  padding: 18px;
+}
+.transcript-empty.audio-only-empty p {
+  max-width: 380px;
+  line-height: 1.65;
+  margin: 7px auto;
+}
+.audio-only-empty .audio-only-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+}
+.audio-only-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 41px;
+  padding: 0 18px;
+}
+.audio-only-actions .audio-transcribe {
+  border: 1px solid var(--blue);
+  color: var(--blue);
+  background: transparent;
+}
+.audio-only-empty [role='alert'] {
+  color: var(--danger, #b62f26);
+}

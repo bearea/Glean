@@ -1,0 +1,105 @@
+.live-follow-button {
+  position: fixed;
+  z-index: 35;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: calc(118px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--dark-line, #ffffffb8);
+  border-radius: 25px;
+  color: var(--accent);
+  background: #f5f8ffcc;
+  box-shadow: var(--no-decoration, 0 4px 20px #24385920);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  font-size: calc(13px * var(--app-font-scale, 1));
+  font-weight: 500;
+  cursor: pointer;
+}
+.live-follow-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+body:has(dialog[open]) .live-follow-button,
+body:has([role='dialog']:not([hidden])) .live-follow-button,
+body:has([role='alertdialog']:not([hidden])) .live-follow-button {
+  visibility: hidden;
+}
+@media (max-width: 760px) {
+  .live-follow-button {
+    right: 16px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .live-follow-button {
+    background: var(--surface-raised);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .live-follow-button {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .live-transcript-end {
+    scroll-margin-bottom: 72px;
+  }
+}
+
+/* The live content owns geometry; the existing body remains the scrollport. */
+[data-live-layout] {
+  display: flow-root;
+  overflow-anchor: none;
+}
+.transcript-body:has([data-live-layout]) {
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}
+[data-live-layout] .utterance {
+  box-sizing: border-box;
+}
+[data-live-layout] .utterance-meta {
+  min-height: 30px;
+}
+
+/* Measured placeholders keep scroll geometry exact for completed long transcripts. */
+[data-cull-transcript='true'] > .utterance {
+  content-visibility: auto;
+}
+[data-cull-transcript='true'] > .utterance.current,
+[data-cull-transcript='true'] > .utterance.search-match {
+  content-visibility: visible;
+}
+
+/* Confirmation changes color in place; source fragments do not add paragraphs. */
+.live-transcript-turn .live-provisional {
+  color: var(--muted-ink, #7d8ca5);
+}
+.live-transcript-turn .live-confirmed {
+  color: inherit;
+}
+.live-confirmation-state {
+  font-size: calc(9px * var(--app-font-scale, 1));
+  color: var(--muted-ink, #9ba8bc);
+  margin-left: auto;
+  min-width: 3em;
+  flex-shrink: 0;
+}
+
+/* Only a continuation of the same observed provisional window shares its label. */
+.live-transcript-turn[data-window-continuation] .utterance-meta {
+  display: none;
+}
+.live-transcript-turn[data-window-continuation] {
+  margin-top: 8px;
+}
