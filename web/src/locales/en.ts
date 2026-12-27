@@ -1063,7 +1063,7 @@ export const en = {
   确认更新声纹: 'Update voiceprint',
   尝试注册声纹: 'Try enrollment',
   加入声纹库: 'Add voiceprint',
-  保存后用于后续录音和导入音频的姓名匹配: 'Match names in future recordings and audio imports.',
+  仅用于豆包文件转写中的姓名匹配: 'Name matching is limited to Doubao file transcription.',
   '[aria-label="关闭图片"]': '[aria-label="Close image"]',
   查看文稿图片: 'View document image',
   文稿图片: 'Document image',
@@ -1370,8 +1370,8 @@ export const en = {
     '“Me” identifies your own voice. Live transcription separates speakers without matching names to voiceprints.',
   使用范围: 'Usage',
   导入音频时自动匹配: 'Match on audio import',
-  '开启后，新导入音频会携带此人的声纹进行姓名匹配。':
-    'Include this voiceprint when matching names in newly imported audio.',
+  '开启后，使用豆包转写新导入的音频时，会提交此人的声纹编号来匹配姓名。':
+    'Send this voiceprint ID for name matching when Doubao transcribes newly imported audio.',
   管理: 'Manage',
   重新采集声音: 'Record a new sample',
   '查看声纹 ID': 'Show voiceprint ID',

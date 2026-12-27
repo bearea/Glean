@@ -669,7 +669,7 @@ export default function VoiceprintsSheet({
                       </button>
                     </div>
                     <p className="vp-hint">
-                      {tr('开启后，新导入音频会携带此人的声纹进行姓名匹配。')}
+                      {tr('开启后，使用豆包转写新导入的音频时，会提交此人的声纹编号来匹配姓名。')}
                     </p>
                     <h3 className="vp-label">{tr('管理')}</h3>
                     <div className="vp-card vp-management">

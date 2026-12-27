@@ -499,7 +499,7 @@ export default function RememberVoiceSheet({
                 tr('加入声纹库')
               )}
             </button>
-            <p>{tr('保存后用于后续录音和导入音频的姓名匹配')}</p>
+            <p>{tr('仅用于豆包文件转写中的姓名匹配')}</p>
           </footer>
         </section>
       </MobileSheet>
