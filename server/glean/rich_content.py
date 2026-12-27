@@ -24,6 +24,7 @@ from markdown_it import MarkdownIt
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .article_links import normalize_article_links, url_host
+from .document_images import open_document_image
 from .text_import import ImportFailure
 
 MAX_IMAGE = 10 * 1024 * 1024
@@ -148,11 +149,7 @@ class Assets:
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", Image.DecompressionBombWarning)
-                with Image.open(io.BytesIO(raw)) as image:
-                    if image.format not in {"JPEG", "PNG", "WEBP", "GIF"}:
-                        raise ImportFailure(
-                            "unsupported_image_type", "支持 JPEG、PNG、WebP 和静态 GIF 图片", 415
-                        )
+                with open_document_image(io.BytesIO(raw)) as image:
                     width, height = image.size
                     fmt = image.format
                     if width * height > MAX_PIXELS:
@@ -164,7 +161,7 @@ class Assets:
                             "animated_image_unsupported", "请将动图转换为静态图片后导入", 415
                         )
                     image.verify()
-                with Image.open(io.BytesIO(raw)) as decoded:
+                with open_document_image(io.BytesIO(raw)) as decoded:
                     decoded.load()
                     width, height = ImageOps.exif_transpose(decoded).size
         except ImportFailure:
@@ -244,7 +241,7 @@ class Assets:
     def preview(self, path):
         destination = Path(str(path) + ".preview.webp")
         if not destination.exists():
-            with Image.open(path) as raw:
+            with open_document_image(path) as raw:
                 picture = ImageOps.exif_transpose(raw).convert("RGBA")
                 picture.thumbnail((1280, 1600))
                 fd, tmp = tempfile.mkstemp(prefix=".preview-", dir=path.parent)

@@ -834,3 +834,22 @@ def test_import_normalizes_bare_article_links_and_preserves_destinations(rich):
     )
     recording_id = confirm(client, uploaded, "compact-links")["recording_id"]
     assert client.get(f"/api/asr/recordings/{recording_id}/source-file").content == raw.encode()
+
+
+@pytest.mark.parametrize("format_name", ["JPEG", "PNG", "WEBP", "GIF", "BMP"])
+def test_document_decoder_uses_only_supported_formats(format_name):
+    from PIL import UnidentifiedImageError
+
+    from glean.document_images import open_document_image
+
+    data = io.BytesIO()
+    Image.new("RGB", (40, 30), "white").save(data, format=format_name)
+    data.seek(0)
+    if format_name == "BMP":
+        with pytest.raises(UnidentifiedImageError):
+            open_document_image(data)
+    else:
+        with open_document_image(data) as image:
+            image.load()
+            assert image.format == format_name
+            assert image.size == (40, 30)
