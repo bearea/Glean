@@ -96,6 +96,7 @@ jobs:
           docker compose -p glean-restore up -d --no-build --wait --wait-timeout 90
           python3 -c "import json, urllib.request; assert not json.load(urllib.request.urlopen('http://127.0.0.1:8787/api/setup'))['first_run']"
           docker compose -p glean-restore exec -T glean python -c 'from pathlib import Path; assert next(Path("/data/audio").rglob("*.mp3")).read_bytes() == Path("/app/web/dist/examples/release.mp3").read_bytes()'
+          docker compose -p glean-restore exec -T glean python -c 'import sqlite3; assert sqlite3.connect("file:/data/recordings.sqlite3?mode=ro", uri=True).execute("SELECT timezone FROM library_clock WHERE id=1").fetchone()[0] == "Europe/Berlin"'
       - if: failure()
         run: |
           docker compose logs --tail 60

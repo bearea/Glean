@@ -27,7 +27,7 @@ def setup(echo, monkeypatch, text=TEXT):
 
     monkeypatch.setattr("glean.echo.pipeline.chunks", chunks)
     # Close the date for pipeline coverage without relying on the wall clock.
-    monkeypatch.setattr("glean.echo.pipeline.local_day", lambda now: "2099-01-01")
+    monkeypatch.setattr("glean.echo.pipeline.local_day", lambda now, zone: "2099-01-01")
     source = doc(echo, text=text)
     return source, local_day(time.time())
 

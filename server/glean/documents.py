@@ -99,7 +99,7 @@ class DocumentService:
                     rev = 1
                     event = body.get("event_at")
                     db.execute(
-                        "INSERT INTO imported_documents(owner_id,id,title,ingested_at,event_at,date_basis,created_request_id) VALUES (?,?,?,?,?,?,?)",
+                        "INSERT INTO imported_documents(owner_id,id,title,ingested_at,event_at,date_basis,created_request_id,timezone) VALUES (?,?,?,?,?,?,?,?)",
                         (
                             owner,
                             sid,
@@ -108,6 +108,7 @@ class DocumentService:
                             event,
                             "user_confirmed" if event is not None else "unknown",
                             body["request_id"],
+                            self.store.zone.key,
                         ),
                     )
                     content = body["content"]

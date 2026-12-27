@@ -1,3 +1,4 @@
+import { libraryZone, supportedZone } from './libraryTime';
 import { t as tr, locale as uiLocale } from './i18n';
 import type { SourceType, DocumentTime } from './material';
 export type RecordingBackground = {
@@ -26,7 +27,7 @@ export function backgroundTimeLabel(value: RecordingBackground | null) {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
-      timeZone: value.timezone,
+      timeZone: supportedZone(value.timezone),
     }).format(stamp * 1000),
     value.confirmed
       ? tr(' · 已确认')
@@ -35,22 +36,33 @@ export function backgroundTimeLabel(value: RecordingBackground | null) {
         : '',
   );
 }
-export function shanghaiInput(stamp: number | null) {
+export function zonedInput(stamp: number | null, zone = libraryZone) {
   if (stamp === null) return '';
   const parts = new Intl.DateTimeFormat('en-CA', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-      timeZone: 'Asia/Shanghai',
-    }).formatToParts(stamp * 1000),
-    p = Object.fromEntries(parts.map((item) => [item.type, item.value]));
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: zone,
+  }).formatToParts(stamp * 1000);
+  const p = Object.fromEntries(parts.map((item) => [item.type, item.value]));
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
-export function parseShanghaiInput(text: string) {
+
+export function parseZonedInput(text: string, zone = libraryZone, original?: number | null) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(text)) return null;
-  const stamp = Date.parse(text + ':00+08:00') / 1000;
-  return Number.isFinite(stamp) && stamp >= 0 && shanghaiInput(stamp) === text ? stamp : null;
+  if (original != null && zonedInput(original, zone) === text) return original;
+  const wall = Date.parse(text + ':00Z') / 1000;
+  if (!Number.isFinite(wall)) return null;
+  // Sample on both sides of any offset change. A gap has no matching instant.
+  // Prefer the earlier instant in a fold unless the saved one already matched.
+  const matches: number[] = [];
+  for (const probe of [wall - 86400, wall, wall + 86400]) {
+    const offset = Date.parse(zonedInput(probe, zone) + ':00Z') / 1000 - probe;
+    const stamp = wall - offset;
+    if (stamp >= 0 && zonedInput(stamp, zone) === text) matches.push(stamp);
+  }
+  return matches.length ? Math.min(...matches) : null;
 }

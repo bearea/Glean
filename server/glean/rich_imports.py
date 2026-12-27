@@ -479,7 +479,11 @@ class RichImports:
                 raise ImportFailure("folder_not_found", "文件夹不可用", 404)
             document = json.loads(preview["payload"])
             sid = new_id()
-            title = body.title.strip() or Path(preview["filename"]).stem[:256] or "图文文稿"
+            title = (
+                body.title.strip()
+                or Path(preview["filename"]).stem[:256]
+                or ("Illustrated document" if self.settings.output_language == "en" else "图文文稿")
+            )
             if not title or any(ord(x) < 32 for x in title):
                 raise ImportFailure("invalid_title", "标题无效")
             source = {
@@ -493,13 +497,14 @@ class RichImports:
                 "input_state": "ready",
             }
             db.execute(
-                "INSERT INTO recordings(id,client_id,title,owner_id,created_at,status,version,latest_result,source_type,original_filename,title_user_set,folder_id,folder_source,folder_revision) VALUES (?,?,?,?,?,'completed',1,?,'document_import',?,?,?,?,?)",
+                "INSERT INTO recordings(id,client_id,title,owner_id,created_at,meeting_timezone,status,version,latest_result,source_type,original_filename,title_user_set,folder_id,folder_source,folder_revision) VALUES (?,?,?,?,?,?,'completed',1,?,'document_import',?,?,?,?,?)",
                 (
                     sid,
                     "rich-import:" + sid,
                     title,
                     owner,
-                    import_dates.created_at(body.import_date, now),
+                    import_dates.created_at(body.import_date, now, self.store.zone),
+                    self.store.zone.key,
                     encode(source),
                     preview["filename"],
                     int(bool(body.title.strip())),

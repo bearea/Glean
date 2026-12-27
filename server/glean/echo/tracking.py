@@ -188,7 +188,10 @@ def public_events(service, db, owner, eid):
         basis = json.loads(row.pop("basis_json") or "null")
         row["basis"] = basis
         if basis:
-            row["text"] += f"（依据 {row['new_day']} 第 {row['new_revision']} 版回响）"
+            row["text"] += service.text(
+                f" (Echo for {row['new_day']}, revision {row['new_revision']})",
+                f"（依据 {row['new_day']} 第 {row['new_revision']} 版回响）",
+            )
         result.append(row)
     return result
 

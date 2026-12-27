@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, timedelta
 from datetime import time as daytime
 
-from .contracts import ZONE, cursor, day, digest, dump, fail, local_day, uncursor, window
+from .contracts import cursor, day, digest, dump, fail, local_day, uncursor, window
 from .editorial import EDITORIAL_VERSION
 from .model_routes import route_key
 from .policy import allows, normalize_scope
@@ -21,6 +21,10 @@ class EchoService:
         self.sources = Sources(self.store)
         self.config = settings
 
+    def text(self, en, zh):
+        """Localize system-authored prose only. Preserve excerpts and user corrections."""
+        return en if getattr(self.config, "output_language", "zh") == "en" else zh
+
     def settings(self, owner, db=None):
         if db is None:
             with self.store.connect() as connection:
@@ -30,7 +34,7 @@ class EchoService:
             return {
                 "tracking_enabled": False,
                 "enabled": False,
-                "timezone": "Asia/Shanghai",
+                "timezone": self.store.zone.key,
                 "generate_time": "01:30",
                 "enabled_from_day": None,
                 "include_suggestions": True,
@@ -39,6 +43,9 @@ class EchoService:
                 "settings_version": 1,
             }
         out = dict(r)
+        # The checksummed v1 schema only allowed one literal in this column.
+        # Keep old rows readable and use the installation clock for all scheduling.
+        out["timezone"] = self.store.zone.key
         out["tracking_enabled"] = bool(out["tracking_enabled"])
         out["scope"] = json.loads(out.pop("scope_json"))
         out["enabled"] = bool(out["enabled"])
@@ -47,14 +54,14 @@ class EchoService:
 
     def next_due(self, now, clock):
         h, m = map(int, clock.split(":"))
-        today = datetime.fromtimestamp(now, ZONE).date()
-        due = datetime.combine(today, daytime(h, m), ZONE)
+        today = datetime.fromtimestamp(now, self.store.zone).date()
+        due = datetime.combine(today, daytime(h, m), self.store.zone)
         if due.timestamp() <= now:
             due += timedelta(days=1)
         return due.timestamp()
 
     def patch_settings(self, owner, body):
-        if body.get("timezone", "Asia/Shanghai") != "Asia/Shanghai":
+        if body.get("timezone", self.store.zone.key) != self.store.zone.key:
             fail("unsupported_timezone", 422)
         with self.store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -93,7 +100,9 @@ class EchoService:
                     return old
                 now = time.time()
                 start = (
-                    local_day(now) if enabled and not old["enabled"] else old["enabled_from_day"]
+                    local_day(now, self.store.zone)
+                    if enabled and not old["enabled"]
+                    else old["enabled_from_day"]
                 )
                 due = (old.get("next_due_at") or self.next_due(now, clock)) if enabled else None
                 if enabled and (not old["enabled"] or clock != old["generate_time"]):
@@ -193,7 +202,7 @@ class EchoService:
         data = {
             "owner": owner,
             "day": eid,
-            "window": window(eid),
+            "window": window(eid, self.store.zone),
             "sources": [
                 (
                     s["source_kind"],
@@ -210,11 +219,13 @@ class EchoService:
             "tracking_policy": TRACKING_VERSION,
             "model": route_key(self.config),
         }
+        if getattr(self.config, "output_language", "zh") == "en":
+            data["output_language"] = "en"
         return digest(data), sources, settings
 
     def queue(self, owner, eid, body, manual=True):
         day(eid)
-        if day(eid) > datetime.now(ZONE).date():
+        if day(eid) > datetime.now(self.store.zone).date():
             fail("future_date", 422)
         self.sources.sync_owner(owner, eid, eid)
         with self.store.connect() as db:
@@ -340,7 +351,7 @@ class EchoService:
             return {
                 "id": eid,
                 "local_date": eid,
-                "timezone": "Asia/Shanghai",
+                "timezone": self.store.zone.key,
                 "state": "not_generated",
                 "body": None,
                 "coverage": None,
@@ -384,7 +395,10 @@ class EchoService:
             body["items"] = result
             # Overview is source-derived extractive text, feedback must not leave contradicted prose.
             if feedbacks:
-                body["overview"] = "已应用你的纠错，请以以下条目为准。"
+                body["overview"] = self.text(
+                    "Corrections applied. The items below reflect your edits.",
+                    "已应用你的纠错，请以以下条目为准。",
+                )
         job = db.execute(
             "SELECT id,state,stage,attempts,progress_json,last_error_code,next_run_at FROM echo_jobs WHERE owner_id=? AND echo_id=? ORDER BY created_at DESC LIMIT 1",
             (owner, eid),

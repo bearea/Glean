@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from glean.core.domain import Problem
 from glean.core.llm import llm_deltas
 
-from .contracts import ZONE, digest, dump, local_day
+from .contracts import digest, dump, local_day
 from .editorial import (
     EDITORIAL_VERSION,
     WRITE_PROMPT,
@@ -251,7 +251,11 @@ class Pipeline(ChunkRecovery):
 
     async def recover_synthesis(self, job, prior, items, evidence, settings, removed, optional=0):
         if removed > optional:
-            prior = {**prior, "headline": "这一天的部分回顾", "overview": ""}
+            prior = {
+                **prior,
+                "headline": self.service.text("A partial review of the day", "这一天的部分回顾"),
+                "overview": "",
+            }
         try:
             result = await self.review_synthesis(
                 job, prior, items, evidence, settings, salvage=False
@@ -366,7 +370,10 @@ class Pipeline(ChunkRecovery):
                 job, 2, InvalidSynthesis(self.synthesis_candidate, issues)
             )
             if removed > optional:
-                out.update(headline="这一天的部分回顾", overview="")
+                out.update(
+                    headline=self.service.text("A partial review of the day", "这一天的部分回顾"),
+                    overview="",
+                )
         result = await self.review_synthesis(job, out, items, evidence, settings, salvage)
         self.synthesis_omitted += removed
         self.suggestion_omitted += optional
@@ -452,7 +459,12 @@ class Pipeline(ChunkRecovery):
                 # Asking source documents to prove our own procedural caption
                 # makes an otherwise supported remainder fail fact review.
                 if salvage and suggestions_omitted < len(omitted):
-                    out.update(headline="这一天的部分回顾", overview="")
+                    out.update(
+                        headline=self.service.text(
+                            "A partial review of the day", "这一天的部分回顾"
+                        ),
+                        overview="",
+                    )
                 self.checkpoint(
                     job,
                     "verify",
@@ -492,7 +504,10 @@ class Pipeline(ChunkRecovery):
             i.update(
                 item_id=lineage[:24],
                 evidence_key=lineage,
-                subject={"label": "资料中的参与者", "identity_basis": "unconfirmed"},
+                subject={
+                    "label": self.service.text("A participant", "资料中的参与者"),
+                    "identity_basis": "unconfirmed",
+                },
                 event_time=None,
                 time_basis="unknown",
                 origin="suggestion" if i["kind"] == "suggestion" else "source",
@@ -504,6 +519,8 @@ class Pipeline(ChunkRecovery):
         self.writer_model = echo_models(self.service.config)[0]
         routes = route_key(self.service.config)
         extractor = EXTRACTOR + ":" + digest(routes) if isinstance(routes, tuple) else EXTRACTOR
+        if getattr(self.service.config, "output_language", "zh") == "en":
+            extractor += ":en"
         self.synthesis_omitted = 0
         self.suggestion_omitted = 0
         owner = job["owner_id"]
@@ -697,8 +714,11 @@ class Pipeline(ChunkRecovery):
             "complete": counts["included"] == eligible and not failed,
             "reason_codes": (["minutes_pending"] if counts["waiting"] else [])
             + (["validation_failed"] if failed else []),
-            "snapshot_at": datetime.now(ZONE).isoformat(),
-            "verification": "已完成可用分块提炼，逐字证据校验；覆盖范围以分块计数为准",
+            "snapshot_at": datetime.now(self.store.zone).isoformat(),
+            "verification": self.service.text(
+                "Available passages were checked against their sources. Coverage counts passages.",
+                "已完成可用分块提炼，逐字证据校验；覆盖范围以分块计数为准",
+            ),
             "usage_basis": "provider_configuration_no_echo_quota",
         }
         coverage["selection_limited_sources"] = sum(
@@ -709,14 +729,24 @@ class Pipeline(ChunkRecovery):
         candidates = select_candidates(items)
         # Failed synthesis is not a daily report; keep evidence cached without dumping raw records.
         body = {
-            "headline": "留住线索，等待更清楚的回应",
-            "overview": "本次未形成通过校验的重点回顾，可查看资料范围后重新整理。"
+            "headline": self.service.text("No highlights yet", "留住线索，等待更清楚的回应"),
+            "overview": self.service.text(
+                "No highlights passed verification. Check the selected sources and try again.",
+                "本次未形成通过校验的重点回顾，可查看资料范围后重新整理。",
+            )
             if candidates
-            else "已查看可用资料，暂未提炼出值得回顾的实质进展或待跟进事项。"
+            else self.service.text(
+                "The available material had no significant updates or follow-ups.",
+                "已查看可用资料，暂未提炼出值得回顾的实质进展或待跟进事项。",
+            )
             if counts["included"]
-            else "资料尚未准备完成，暂未形成当天回顾。"
+            else self.service.text(
+                "Your sources are still being prepared.", "资料尚未准备完成，暂未形成当天回顾。"
+            )
             if counts["waiting"]
-            else "当前没有可用于回顾的资料。",
+            else self.service.text(
+                "No material is available for this day.", "当前没有可用于回顾的资料。"
+            ),
             "items": [],
         }
         coverage["editorial_version"] = EDITORIAL_VERSION
@@ -787,15 +817,18 @@ class Pipeline(ChunkRecovery):
                         if r in evidence
                     )
                 ]
-                body["overview"] = "已保留你的纠错；部分资料条目需进一步核对。"
+                body["overview"] = self.service.text(
+                    "Your corrections have been kept. Some items still need review.",
+                    "已保留你的纠错；部分资料条目需进一步核对。",
+                )
                 coverage["reason_codes"].append("feedback_lineage_pending")
                 coverage["complete"] = False
         if counts["included"] and not candidates:
             coverage["reason_codes"].append("no_meaningful_highlights")
-        if eid == local_day(time.time()):
+        if eid == local_day(time.time(), self.store.zone):
             coverage["complete"] = False
             coverage["reason_codes"].append("day_not_closed")
-            coverage["as_of"] = datetime.now(ZONE).isoformat()
+            coverage["as_of"] = datetime.now(self.store.zone).isoformat()
         if len(items) > len(candidates):
             coverage["reason_codes"].append("display_items_limited")
         state = (

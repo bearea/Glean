@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- Choose the library time zone during first setup. Glean suggests the browser’s zone. Daily Echo, chat, date filters and backdated imports use the same calendar across devices.
+- Keep local day boundaries across daylight saving changes. Preserve the original instant when editing a time that occurs twice.
+- Respect the selected output language in Echo fallback messages and on explicit regeneration. Existing transcripts and past report text keep their original language.
+- Show the stored time zone in Settings. The bundled CLI reads it from the server when resolving yesterday.
+
+Back up before upgrading. Existing 0.1.0 libraries keep `Asia/Shanghai`. No changes to the owner account or model configuration are needed.
+
 ## 0.1.0
 
 First public release of Glean, a single-owner voice notebook for the web.

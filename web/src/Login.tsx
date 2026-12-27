@@ -1,5 +1,6 @@
 import { t as tr } from './i18n';
 import { installation } from './installation';
+import { availableZones, deviceZone } from './libraryTime';
 import { language } from './i18n';
 import LanguageSwitch from './LanguageSwitch';
 import { readLastAccount } from './accountPreference';
@@ -30,6 +31,8 @@ export default function Login({
     [password, setPassword] = useState(''),
     [confirmation, setConfirmation] = useState(''),
     registering = installation.first_run,
+    [zone, setZone] = useState(deviceZone),
+    [zones] = useState(() => (registering ? availableZones() : [])),
     [pending, setPending] = useState(false),
     [error, setError] = useState('');
   async function submit(event: FormEvent) {
@@ -50,7 +53,7 @@ export default function Login({
     setPending(true);
     try {
       const value = registering
-        ? await api.register(username.trim(), password, confirmation)
+        ? await api.register(username.trim(), password, confirmation, zone)
         : await api.login(username.trim(), password);
       if (
         document.activeElement instanceof HTMLElement &&
@@ -182,6 +185,23 @@ export default function Login({
                 onChange={(e) => setConfirmation(e.target.value)}
                 disabled={pending}
               />
+              <label htmlFor="library-zone">{tr('资料库时区')}</label>
+              <select
+                id="library-zone"
+                value={zone}
+                disabled={pending}
+                aria-describedby="zone-hint"
+                onChange={(e) => setZone(e.target.value)}
+              >
+                {zones.map((item) => (
+                  <option value={item} key={item}>
+                    {item.replaceAll('_', ' ')}
+                  </option>
+                ))}
+              </select>
+              <p id="zone-hint" className="auth-field-hint">
+                {tr('用于日期筛选和每日回响，建库后固定。')}
+              </p>
             </>
           )}
           {(error || outerError) && (
@@ -204,7 +224,7 @@ export default function Login({
           <LanguageSwitch disabled={pending} />
           <p className="login-security">
             <ShieldCheck size={15} />
-            {tr('你的录音和文字，仅对自己的账户可见。')}
+            {tr('默认仅你可见。分享和模型服务可按需开启。')}
           </p>
         </form>
         <small className="login-bottom">{tr('拾臻')}</small>

@@ -1,3 +1,4 @@
+import { libraryZone } from '../libraryTime';
 import { t as tr, locale as uiLocale } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { request } from '../api';
@@ -172,13 +173,13 @@ export default function Documents({
             {tr('版本')} {selected.revision} {tr('· 收录')}{' '}
             {selected.ingested_at
               ? new Date(selected.ingested_at * 1000).toLocaleDateString(uiLocale, {
-                  timeZone: 'Asia/Shanghai',
+                  timeZone: libraryZone,
                 })
               : tr('未知')}{' '}
             {tr('· 事件日期')}
             {selected.event_at
               ? new Date(selected.event_at * 1000).toLocaleDateString(uiLocale, {
-                  timeZone: 'Asia/Shanghai',
+                  timeZone: libraryZone,
                 })
               : tr('未知')}
           </p>

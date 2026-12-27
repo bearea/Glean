@@ -1,3 +1,4 @@
+import { libraryDay, setLibraryZone } from './libraryTime';
 import { t as tr, serverMessage } from './i18n';
 import type { RichDocumentData } from './illustratedDocument';
 import type { AudioStatus } from './streamAudio';
@@ -161,6 +162,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
           {
             registration_disabled: tr('暂不支持注册'),
             invalid_registration: tr('请确认用户名和密码符合要求。'),
+            invalid_timezone: tr('服务器不支持这个时区。请选择其他城市或 UTC。'),
             weak_registration_password: tr('请确认用户名和密码符合要求。'),
             invalid_old_password: tr('旧密码不正确'),
             password_change_rate_limited: tr('尝试过于频繁，请稍后再试'),
@@ -181,6 +183,11 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     );
   return value as T;
 }
+type SessionInfo = { user: User; library_timezone?: string };
+function useCalendar(value: SessionInfo) {
+  setLibraryZone(value.library_timezone);
+  return value;
+}
 export const api = {
   createApiKey: <T>(name: string, expiresInDays: number, permissions?: string[]) =>
     request<T>('/api/account/api-keys', {
@@ -191,7 +198,7 @@ export const api = {
         ...(permissions ? { permissions } : {}),
       }),
     }),
-  me: () => request<{ user: User }>('/api/auth/me'),
+  me: () => request<SessionInfo>('/api/auth/me').then(useCalendar),
   login: async (username: string, password: string) => {
     const embedded = typeof window !== 'undefined' && window.parent !== window;
     const value = await request<{ user: User }>('/api/auth/login', {
@@ -204,9 +211,9 @@ export const api = {
     });
     // A successful password check does not prove the browser kept its cookie.
     // Verify it before entering the workspace or exposing another account's data.
-    let current: { user: User };
+    let current: SessionInfo;
     try {
-      current = await request<{ user: User }>('/api/auth/me');
+      current = await request<SessionInfo>('/api/auth/me');
     } catch (error) {
       if (error instanceof ApiError && error.status === 401)
         throw new ApiError(
@@ -223,17 +230,18 @@ export const api = {
         tr('登录账号未能确认，请刷新页面后重新登录'),
         'browser_session_mismatch',
       );
-    return current;
+    return useCalendar(current);
   },
-  register: (username: string, password: string, passwordConfirmation: string) =>
-    request<{ user: User }>('/api/auth/register', {
+  register: (username: string, password: string, passwordConfirmation: string, timezone: string) =>
+    request<SessionInfo>('/api/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         username,
         password,
         password_confirmation: passwordConfirmation,
+        timezone,
       }),
-    }),
+    }).then(useCalendar),
   changePassword: (oldPassword: string, password: string, passwordConfirmation: string) =>
     request<{ user: User }>('/api/auth/password', {
       method: 'POST',
@@ -406,16 +414,7 @@ export function alignWords(text: string, words: Word[]): (Word & { timed: boolea
   return segments;
 }
 export function dateBucket(timestamp: number, now = Date.now()): string {
-  const day = (ms: number) => {
-    const parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Shanghai',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(new Date(ms));
-    const value = (type: string) => Number(parts.find((part) => part.type === type)?.value);
-    return Date.UTC(value('year'), value('month') - 1, value('day')) / 86400000;
-  };
+  const day = (ms: number) => Date.parse(libraryDay(ms) + 'T00:00:00Z') / 86400000;
   const difference = day(now) - day(timestamp * 1000);
   return difference <= 0
     ? tr('今天')

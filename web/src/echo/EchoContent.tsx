@@ -1,3 +1,4 @@
+import { libraryZone } from '../libraryTime';
 import { t as tr, locale as uiLocale } from '../i18n';
 import {
   ChevronLeft,
@@ -23,7 +24,8 @@ import PullToRefresh from '../PullToRefresh';
 import EchoCalendar from './EchoCalendar';
 import EchoFollowUps from './EchoFollowUps';
 import { useEchoReadSelection } from './useEchoReadSelection';
-import { shanghaiDay, stateLabel, unreadDay } from './echoApi';
+import { libraryDay } from '../libraryTime';
+import { stateLabel, unreadDay } from './echoApi';
 import {
   echoJobStatus,
   echoMarkdown,
@@ -137,9 +139,9 @@ export default function EchoContent({
   useLayoutEffect(() => {
     if (desktop) detailPane.current?.scrollTo({ top: 0, behavior: 'instant' });
   }, [date, desktop]);
-  const [today, setToday] = useState(() => shanghaiDay());
+  const [today, setToday] = useState(() => libraryDay());
   useEffect(() => {
-    const update = () => setToday(shanghaiDay());
+    const update = () => setToday(libraryDay());
     update();
     const timer = setInterval(update, 30000);
     window.addEventListener('focus', update);
@@ -763,7 +765,7 @@ function updatedLabel(day: EchoDay | null) {
   if (!Number.isFinite(time.getTime())) return tr('整理时间未提供');
   return (
     new Intl.DateTimeFormat(uiLocale, {
-      timeZone: 'Asia/Shanghai',
+      timeZone: libraryZone,
       year: 'numeric',
       month: 'numeric',
       day: 'numeric',
@@ -813,7 +815,7 @@ function followUpTime(day: EchoDay) {
   const time = new Date(typeof raw === 'number' ? raw * 1000 : raw);
   return Number.isFinite(time.getTime())
     ? new Intl.DateTimeFormat(uiLocale, {
-        timeZone: 'Asia/Shanghai',
+        timeZone: libraryZone,
         month: 'numeric',
         day: 'numeric',
         hour: '2-digit',

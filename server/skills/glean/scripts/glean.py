@@ -97,8 +97,8 @@ def main():
         action.add_argument(
             "--date",
             help=label(
-                "Journal day as YYYY-MM-DD. Backdated items use 23:00 in Asia/Shanghai.",
-                "归属日期 YYYY-MM-DD（北京时间23:00）；补录传目标日，正常传当天",
+                "Journal day as YYYY-MM-DD. Backdated items use 23:00 in the library time zone.",
+                "归属日期 YYYY-MM-DD，补录按资料库时区的 23:00 记入当天",
             ),
         )
         action.add_argument("--wait", action="store_true")

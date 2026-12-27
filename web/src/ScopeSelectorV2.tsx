@@ -1,3 +1,4 @@
+import { libraryZone } from './libraryTime';
 import { t as tr, locale as uiLocale } from './i18n';
 import MobileSheet from './MobileSheet';
 import { createPortal } from 'react-dom';
@@ -35,12 +36,13 @@ import type { ScopeFolder, ScopeRecording, ScopePreview, ScopeAction, ScopePage 
 import { errorMessage } from './session';
 import './ScopeSelectorV2.css';
 type PageState = ScopePage<ScopeRecording> & { busy: boolean; error: string };
-const recordDate = new Intl.DateTimeFormat(uiLocale, {
-  timeZone: 'Asia/Shanghai',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
+const recordDate = () =>
+  new Intl.DateTimeFormat(uiLocale, {
+    timeZone: libraryZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
 const emptyRange = (): RangeKnowledgeScope => ({
   type: 'global',
   selector_version: 2,
@@ -632,7 +634,7 @@ export default function ScopeSelectorV2({
         </button>
         <div className="sv2-record-text">
           <strong title={record.title}>{record.title}</strong>
-          <small>{recordDate.format(new Date(record.created_at * 1000))}</small>
+          <small>{recordDate().format(new Date(record.created_at * 1000))}</small>
         </div>
       </div>
     );

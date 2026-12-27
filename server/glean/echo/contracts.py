@@ -4,11 +4,11 @@ import base64
 import hashlib
 import json
 from datetime import date, datetime, time, timedelta
-from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 
-ZONE = ZoneInfo("Asia/Shanghai")
+from ..library_time import LEGACY_ZONE as ZONE
+
 POLICY = "ingestion-v1"
 
 
@@ -20,8 +20,8 @@ def digest(value):
     return hashlib.sha256(dump(value).encode()).hexdigest()
 
 
-def local_day(timestamp):
-    return datetime.fromtimestamp(timestamp, ZONE).date().isoformat()
+def local_day(timestamp, zone=ZONE):
+    return datetime.fromtimestamp(timestamp, zone).date().isoformat()
 
 
 def day(value):
@@ -34,11 +34,15 @@ def day(value):
         raise HTTPException(422, "invalid_date")
 
 
-def window(value):
+def window(value, zone=ZONE):
     d = day(value)
-    return datetime.combine(d, time(), ZONE).timestamp(), datetime.combine(
-        d + timedelta(days=1), time(), ZONE
-    ).timestamp()
+    if d == date.max:
+        fail("invalid_date", 422)
+    start = datetime.combine(d, time(), zone).timestamp()
+    end = datetime.combine(d + timedelta(days=1), time(), zone).timestamp()
+    if end <= start:
+        fail("invalid_date", 422)
+    return start, end
 
 
 def cursor(owner, value):

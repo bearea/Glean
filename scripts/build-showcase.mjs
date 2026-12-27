@@ -70,6 +70,7 @@ await copyFile(
   new URL('web/public/brand-shizhen-squirrel-themed.svg', root),
   new URL('squirrel.svg', output),
 );
+await copyFile(new URL('docs/assets/social.png', root), new URL('social.png', output));
 await copyFile(captions, new URL('release.vtt', output));
 await copyFile(sound, new URL('release.mp3', output));
 await writeFile(new URL('sample.json', output), JSON.stringify({ cues, duration, peaks }));

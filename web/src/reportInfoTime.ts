@@ -1,3 +1,4 @@
+import { supportedZone as timezone } from './libraryTime';
 import { t as tr, locale as uiLocale } from './i18n';
 import type { RecordingBackground } from './recordingTime';
 export type ReportDisplayTime = {
@@ -24,14 +25,6 @@ export type InfoTime = {
 };
 const valid = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 253402214400;
-function timezone(value?: string) {
-  try {
-    new Intl.DateTimeFormat(uiLocale, { timeZone: value || 'Asia/Shanghai' }).format(0);
-    return value || 'Asia/Shanghai';
-  } catch {
-    return 'Asia/Shanghai';
-  }
-}
 /** UI projection only: never mutate recording_context or use a report timestamp as an event date. */
 export function infoTime(
   background: RecordingBackground | null,

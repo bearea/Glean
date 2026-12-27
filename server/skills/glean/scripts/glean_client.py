@@ -9,7 +9,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 class ClientError(Exception):
@@ -17,6 +17,14 @@ class ClientError(Exception):
         super().__init__(code)
         self.code = code
         self.status = status
+
+
+def library_zone(metadata):
+    # Servers from before 0.1.1 used a fixed zone and did not advertise it.
+    try:
+        return ZoneInfo(metadata.get("timezone", "Asia/Shanghai"))
+    except (ValueError, TypeError, ZoneInfoNotFoundError):
+        raise ClientError("library_timezone_unavailable") from None
 
 
 def config_path():
@@ -219,12 +227,11 @@ class Client:
         return self._echo("days?" + urllib.parse.urlencode({"date": self.echo_date(local_date)}))
 
     def echo_yesterday(self, now=None):
-        now = now or datetime.now(ZoneInfo("Asia/Shanghai"))
-        if now.tzinfo is None:
+        if now is not None and now.tzinfo is None:
             raise ClientError("timezone_required")
-        return self.echo_get(
-            (now.astimezone(ZoneInfo("Asia/Shanghai")).date() - timedelta(days=1)).isoformat()
-        )
+        zone = library_zone(self.echo_capabilities())
+        now = now or datetime.now(zone)
+        return self.echo_get((now.astimezone(zone).date() - timedelta(days=1)).isoformat())
 
     def echo_changes(self, cursor=None, limit=20):
         if not isinstance(limit, int) or not 1 <= limit <= 50:
@@ -254,7 +261,9 @@ class Client:
             raise ClientError("imports_capability_required", 403)
         if str(identity.get("imports", {}).get("version", "")) != "1":
             raise ClientError("imports_api_version_unsupported")
-        return self.import_request("/capabilities")
+        info = self.import_request("/capabilities")
+        self._import_zone = library_zone(info.get("import_date", {}))
+        return info
 
     def import_request(
         self,
@@ -308,8 +317,7 @@ class Client:
         except (urllib.error.URLError, TimeoutError):
             raise ClientError("import_response_unknown_check_status") from None
 
-    @staticmethod
-    def import_date_body(value):
+    def import_date_body(self, value):
         if value is None:
             return {}
         try:
@@ -317,7 +325,7 @@ class Client:
             if (
                 parsed.isoformat() != value
                 or parsed < date(1970, 1, 1)
-                or parsed > datetime.now(ZoneInfo("Asia/Shanghai")).date()
+                or parsed > datetime.now(self._import_zone).date()
             ):
                 raise ValueError()
         except (ValueError, TypeError):

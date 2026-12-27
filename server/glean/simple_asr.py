@@ -194,6 +194,7 @@ class Login(BaseModel):
 
 
 class Registration(BaseModel):
+    timezone: str = Field(default="UTC", max_length=64)
     username: str = Field(min_length=1, max_length=128)
     password: str = Field(min_length=1, max_length=1024)
     password_confirmation: str = Field(min_length=1, max_length=1024)
@@ -512,10 +513,17 @@ def create_app(
                 body.password_confirmation,
                 request.client.host if request.client else "unknown",
                 first_only=True,
+                timezone=body.timezone,
             )
         if "error" in result:
             return JSONResponse({"error": {"code": result["error"]}}, result["status"])
-        response = JSONResponse({"user": result["user"], "expires_at": result["expires_at"]})
+        response = JSONResponse(
+            {
+                "user": result["user"],
+                "expires_at": result["expires_at"],
+                "library_timezone": store.zone.key,
+            }
+        )
         set_session_cookie(
             response, result["access_token"], accounts.session_seconds, secure=secure_cookies
         )
@@ -563,7 +571,7 @@ def create_app(
 
     @app.get("/api/auth/me")
     def me(request: Request):
-        return request.state.account
+        return {**request.state.account, "library_timezone": store.zone.key}
 
     @app.post("/api/auth/logout")
     async def logout(request: Request):
@@ -613,7 +621,7 @@ def create_app(
                 "max_file_bytes": 5 * 1024 * 1024,
                 "max_text_bytes": 1024 * 1024 - 16384,
             },
-            "chat_runtime_timezone": "Asia/Shanghai",
+            "chat_runtime_timezone": store.zone.key,
             "recording_delete_mode": "soft",
             "trash_url": "/api/asr/recordings/{recording_id}/trash",
             "restore_url": "/api/asr/recordings/{recording_id}/restore",

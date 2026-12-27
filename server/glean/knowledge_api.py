@@ -430,6 +430,7 @@ def install_knowledge_api(app, knowledge, owner):
     def capabilities(request: Request):
         return {
             "api_version": "1",
+            "timezone": library.store.zone.key,
             "permissions": request.state.account.get(
                 "permissions", ["knowledge:read", "echo:read"]
             ),

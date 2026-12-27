@@ -7,10 +7,9 @@ import os
 import pathlib
 import tempfile
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 
 from cli_language import label
-from glean_client import ClientError
+from glean_client import ClientError, library_zone
 
 QUIET = {"disabled", "not_generated", "no_material", "empty"}
 PENDING = {"waiting", "waiting_sources", "queued", "running", "scheduled"}
@@ -58,18 +57,17 @@ def _check(client, state_file, local_date=None, now=None):
     """
     path = pathlib.Path(state_file).expanduser()
     state = load(path)
-    now = now or datetime.now(ZoneInfo("Asia/Shanghai"))
-    if now.tzinfo is None:
+    if now is not None and now.tzinfo is None:
         raise ClientError("timezone_required")
-    value = (
-        local_date
-        or (now.astimezone(ZoneInfo("Asia/Shanghai")).date() - timedelta(days=1)).isoformat()
-    )
-    client.echo_date(value)
+    value = client.echo_date(local_date) if local_date is not None else None
     # Credential digest is private local metadata; the raw token is never persisted.
     consumer = hashlib.sha256((client.base + "\0" + client.key).encode()).hexdigest()
     try:
         identity = client.echo_capabilities()
+        if value is None:
+            zone = library_zone(identity)
+            current = now.astimezone(zone) if now else datetime.now(zone)
+            value = (current.date() - timedelta(days=1)).isoformat()
         owner = identity.get("user", {}).get("id")
         if not isinstance(owner, str) or not owner:
             raise ClientError("echo_owner_identity_required")

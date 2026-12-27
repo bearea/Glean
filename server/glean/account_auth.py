@@ -5,6 +5,9 @@ import hmac
 import re
 import secrets
 import time
+from zoneinfo import ZoneInfo
+
+from .library_time import LEGACY_ZONE, supported_zones
 
 COOKIE = "glean_session"
 
@@ -70,7 +73,16 @@ class AccountAuth:
         with self.store.connect() as db:
             return db.execute("SELECT 1 FROM users LIMIT 1").fetchone() is None
 
-    def register(self, username, password, confirmation, source, *, first_only=False):
+    def register(
+        self,
+        username,
+        password,
+        confirmation,
+        source,
+        *,
+        first_only=False,
+        timezone=LEGACY_ZONE.key,
+    ):
         # This policy applies only to new accounts; bootstrap/login never reset legacy users.
         now = time.time()
         key = hashlib.sha256(("register\0" + source).encode()).hexdigest()
@@ -99,6 +111,9 @@ class AccountAuth:
         with self.store.connect() as db:
             if db.execute("SELECT 1 FROM users WHERE lower(username)=?", (username,)).fetchone():
                 return {"error": "username_taken", "status": 409}
+        if timezone not in supported_zones():
+            return {"error": "invalid_timezone", "status": 422}
+        zone = ZoneInfo(timezone)
         encoded = password_hash(password)
         uid = secrets.token_hex(16)
         token = secrets.token_urlsafe(32)
@@ -110,11 +125,15 @@ class AccountAuth:
                 return {"error": "registration_disabled", "status": 403}
             if db.execute("SELECT 1 FROM users WHERE lower(username)=?", (username,)).fetchone():
                 return {"error": "username_taken", "status": 409}
+            if first_only:
+                db.execute("INSERT INTO library_clock(id,timezone) VALUES (1,?)", (zone.key,))
             db.execute("INSERT INTO users VALUES (?,?,?)", (uid, username, encoded))
             db.execute(
                 "INSERT INTO account_sessions VALUES (?,?,?,0)",
                 (hashlib.sha256(token.encode()).hexdigest(), uid, expires),
             )
+        if first_only:
+            self.store.zone = zone
         return {
             "access_token": token,
             "expires_at": expires,

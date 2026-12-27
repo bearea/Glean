@@ -714,3 +714,23 @@ def test_failed_item_does_not_discard_verified_remainder(echo, reject_remainder)
             "items_omitted": 1,
             "items_removed_by_review": 1,
         }
+
+
+def test_system_echo_messages_follow_the_output_language(echo):
+    from dataclasses import replace
+
+    doc(echo, text="okay")
+    today = local_day(time.time())
+    echo.config = replace(echo.config, output_language="en")
+    echo.queue("a", today, {"request_id": "en"})
+    assert asyncio.run(Worker(echo, provider).once())
+    result = echo.detail("a", today)
+    assert result["body"]["headline"] == "No highlights yet"
+    assert "no significant updates" in result["body"]["overview"]
+    assert result["coverage"]["verification"].startswith("Available passages")
+    echo.config = replace(echo.config, output_language="zh")
+    # An existing revision remains unchanged. The next explicit refresh uses Chinese.
+    assert echo.detail("a", today)["body"] == result["body"]
+    assert echo.queue("a", today, {"request_id": "zh"})["state"] == "queued"
+    assert asyncio.run(Worker(echo, provider).once())
+    assert echo.detail("a", today)["body"]["headline"] == "留住线索，等待更清楚的回应"

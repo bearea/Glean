@@ -189,13 +189,14 @@ class TextImports:
                 )
             )
             db.execute(
-                "INSERT INTO recordings(id,client_id,title,owner_id,created_at,status,version,latest_result,source_type,original_filename,title_user_set,folder_id,folder_source,folder_revision) VALUES (?,?,?,?,?,'completed',1,?,?,?,?,?,?,?)",
+                "INSERT INTO recordings(id,client_id,title,owner_id,created_at,meeting_timezone,status,version,latest_result,source_type,original_filename,title_user_set,folder_id,folder_source,folder_revision) VALUES (?,?,?,?,?,?,'completed',1,?,?,?,?,?,?,?)",
                 (
                     rid,
                     "text-import:" + rid,
                     title,
                     owner,
-                    import_dates.created_at(body.import_date, now),
+                    import_dates.created_at(body.import_date, now, self.store.zone),
+                    self.store.zone.key,
                     encoded,
                     source,
                     preview["filename"] if preview else None,

@@ -607,7 +607,7 @@ def install_chat(app, engine, owner, authorized):
             past.extend(
                 {"role": r["role"], "content": re.sub(r"\[S\d+\]", "", r["content"])} for r in rows
             )
-        request_system = SYSTEM + " " + runtime_context()
+        request_system = SYSTEM + " " + runtime_context(timezone=store.zone.key)
         baseline = [
             {"role": "system", "content": request_system},
             *past,

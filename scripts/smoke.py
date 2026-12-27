@@ -63,9 +63,15 @@ def smoke(url):
     password = secrets.token_urlsafe(24) + "A9"
     call(
         "/api/auth/register",
-        dict(username="smoke", password=password, password_confirmation=password),
+        dict(
+            username="smoke",
+            password=password,
+            password_confirmation=password,
+            timezone="Europe/Berlin",
+        ),
     )
     assert not call("/api/setup")["first_run"]
+    assert call("/api/auth/me")["library_timezone"] == "Europe/Berlin"
     assert all(
         not entry["configured"] for entry in call("/api/settings/providers")["slots"].values()
     )

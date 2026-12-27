@@ -1,3 +1,4 @@
+import { libraryZone } from './libraryTime';
 import Login from './Login';
 import Transcript from './Transcript';
 import { t as tr, locale as uiLocale } from './i18n';
@@ -1247,6 +1248,7 @@ function App() {
       : tr(
           '新录音 {0}',
           new Date().toLocaleString(uiLocale, {
+            timeZone: libraryZone,
             month: 'numeric',
             day: 'numeric',
             hour: '2-digit',
@@ -3545,6 +3547,7 @@ function dayLabel(timestamp: number) {
 }
 function dateTime(timestamp: number) {
   return new Date(timestamp * 1000).toLocaleString(uiLocale, {
+    timeZone: libraryZone,
     month: 'long',
     day: 'numeric',
     hour: '2-digit',

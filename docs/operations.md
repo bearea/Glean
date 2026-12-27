@@ -14,6 +14,10 @@ On a remote host, start Compose there, forward the loopback port through your ex
 ssh -N -L 127.0.0.1:8787:127.0.0.1:8787 user@your-server
 ```
 
+Check **Library time zone** before you create the account. Glean suggests the browser's time zone. Choose a city or UTC. Date filters, backdated imports, chat references to “yesterday” and daily Echo reports follow this calendar across devices. The interface and generated text languages are independent. You can check the time zone in Settings.
+
+The zone stays fixed after registration so old recordings and reports stay on the same day. Existing 0.1.0 libraries retain `Asia/Shanghai`. API clients creating a new library should pass an IANA identifier in `timezone`. Omitting it selects UTC. If a schedule falls in a skipped hour, it runs after the clock moves forward. A repeated hour runs only once.
+
 Choose a unique password and store it in your password manager. There is no email recovery service. The owner can change the password in Settings. Verify the deployment locally.
 
 ```sh

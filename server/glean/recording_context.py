@@ -53,12 +53,14 @@ def background(row):
 class ContextEdit(BaseModel):
     model_config = ConfigDict(extra="forbid")
     meeting_at: float | None = Field(ge=0, le=253402214400)
-    timezone: str = Field(default="Asia/Shanghai", max_length=64)
+    timezone: str | None = Field(default=None, max_length=64)
     expected_context_metadata_revision: int = Field(ge=0)
 
     @field_validator("timezone")
     @classmethod
     def zone(cls, value):
+        if value is None:
+            return None
         try:
             ZoneInfo(value)
         except (ZoneInfoNotFoundError, ValueError):
@@ -88,10 +90,8 @@ def install_context(app, store, owner, metadata):
             if not found:
                 return JSONResponse({"error": {"code": "not_found"}}, 404)
             row = dict(found)
-            if (
-                row.get("meeting_at") != body.meeting_at
-                or row.get("meeting_timezone") != body.timezone
-            ):
+            zone = body.timezone or row.get("meeting_timezone") or store.zone.key
+            if row.get("meeting_at") != body.meeting_at or row.get("meeting_timezone") != zone:
                 if row["context_metadata_revision"] != body.expected_context_metadata_revision:
                     return JSONResponse(
                         {
@@ -106,7 +106,7 @@ def install_context(app, store, owner, metadata):
                     )
                 db.execute(
                     "UPDATE recordings SET meeting_at=?,meeting_timezone=?,context_metadata_revision=context_metadata_revision+1 WHERE id=? AND owner_id=?",
-                    (body.meeting_at, body.timezone, rid, uid),
+                    (body.meeting_at, zone, rid, uid),
                 )
         return metadata(store.get(rid, uid))
 

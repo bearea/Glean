@@ -22,6 +22,7 @@ const external = new Set();
 async function newPage(locale, mobile) {
   const page = await browser.newPage({
     locale,
+    timezoneId: 'Europe/Paris',
     viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
     colorScheme: mobile ? 'dark' : 'light',
     isMobile: mobile,
@@ -58,6 +59,9 @@ async function library() {
   await page.getByRole('button', { name: 'English', exact: true }).click();
   await page.getByRole('button', { name: '简体中文', exact: true }).waitFor();
   assert.equal(await page.locator('html').getAttribute('lang'), 'en-US');
+  const zone = page.getByRole('combobox', { name: 'Library time zone' });
+  assert.equal(await zone.evaluate((element) => element.value), 'Europe/Paris');
+  await zone.selectOption('America/New_York');
   await page.locator('#username').fill('reader');
   const secret = randomBytes(18).toString('hex') + 'A9';
   const inputs = page.locator('input[type=password]');
@@ -78,6 +82,7 @@ async function library() {
 
   await page.goto(origin);
   await page.locator('#workspace-sidebar .account-profile').click();
+  await page.getByText('America/New_York', { exact: true }).waitFor();
   await page
     .locator('.settings-group button')
     .filter({ hasText: 'Model providers' })
@@ -124,6 +129,7 @@ async function showcase(locale, mobile) {
     'sample.css',
     'sample.json',
     'squirrel.svg',
+    'social.png',
     'release.mp3',
   ];
   // Emulate a GitHub project subdirectory on a static server without range support.
@@ -135,6 +141,8 @@ async function showcase(locale, mobile) {
     });
   });
   await page.goto(origin + '/Glean/');
+  const shareImage = await page.locator('meta[property="og:image"]').getAttribute('content');
+  assert.equal(shareImage, 'https://bearea.github.io/Glean/social.png');
   const button = page.locator('#matches button').first();
   await button.waitFor();
   assert.equal(await page.locator('#query').inputValue(), mobile ? '断网' : 'offline');

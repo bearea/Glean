@@ -120,7 +120,7 @@ class ChatTitles:
                         "role": "system",
                         "content": (PROMPT_EN if settings.output_language == "en" else PROMPT)
                         + " "
-                        + runtime_context(),
+                        + runtime_context(timezone=self.store.zone.key),
                     },
                     {"role": "user", "content": source},
                 ],

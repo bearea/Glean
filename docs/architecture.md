@@ -34,7 +34,7 @@ flowchart LR
 | Sessions and routing | [Application](../server/glean/simple_asr.py) | Authenticated account actions, scoped client access and public token routes are separate. |
 | Credentials | [Provider store](../server/glean/providers.py) | Each task has its own secret. Changes require the owner. Read responses exclude keys. |
 | Import and querying | [Knowledge API](../server/glean/knowledge_api.py) | Scopes limit query selection. The server rechecks owner access to evidence. |
-| Daily review | [Echo scheduler](../server/glean/echo/scheduler.py) | The owner enables the schedule. Jobs and source revisions persist across restarts. Days use Asia/Shanghai. |
+| Daily review | [Echo scheduler](../server/glean/echo/scheduler.py) | The owner enables the schedule. Jobs and source revisions persist across restarts. The library time zone defines each day from one local midnight to the next. |
 | Language | [Interface](../web/src/i18n.ts) and [generation](../server/glean/core/llm.py) | Localize controls and future generated prose separately. Preserve user material, quoted words and stable API identifiers. |
 | Public demonstration | [Static build](../scripts/build-showcase.mjs) | Only viewer files, the brand asset, colors and fictional audio/captions are exported. No live Glean API or user library is connected. |
 

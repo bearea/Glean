@@ -18,7 +18,8 @@ import { Calendar, Pencil, X, LoaderCircle, RotateCcw } from 'lucide-react';
 import { ApiError, request } from './api';
 import { errorMessage } from './session';
 import './RecordingContext.css';
-import { backgroundTimeLabel, shanghaiInput, parseShanghaiInput } from './recordingTime';
+import { supportedZone } from './libraryTime';
+import { backgroundTimeLabel, zonedInput, parseZonedInput } from './recordingTime';
 import type { RecordingBackground } from './recordingTime';
 import { infoTime } from './reportInfoTime';
 import type { ReportDisplayTime } from './reportInfoTime';
@@ -1050,9 +1051,11 @@ function DateEditor({
         ?.report_time,
       context.intelligence?.ai_products?.minutes_map.published,
     );
-  const [text, setText] = useState(shanghaiInput(background.meeting_at ?? background.recorded_at)),
+  const zone = supportedZone(background.timezone);
+  const original = background.meeting_at ?? background.recorded_at;
+  const [text, setText] = useState(() => zonedInput(original, zone)),
     pane = useRef<HTMLDivElement>(null),
-    parsed = parseShanghaiInput(text);
+    parsed = parseZonedInput(text, zone, original);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     pane.current?.focus({ preventScroll: true });
@@ -1119,7 +1122,7 @@ function DateEditor({
                   : tr('尚无已确认会议时间，填写并保存后确认。')}
           </p>
           <label>
-            {tr('日期和时间 · Asia/Shanghai')}
+            {tr('日期和时间 · {0}', zone)}
             <input
               type="datetime-local"
               aria-label={tr('文稿日期和时间')}
@@ -1147,9 +1150,7 @@ function DateEditor({
           </button>
           <button
             disabled={busy || (!!text && parsed === null)}
-            onClick={() =>
-              void save({ meeting_at: text ? parsed : null, timezone: 'Asia/Shanghai' })
-            }
+            onClick={() => void save({ meeting_at: text ? parsed : null, timezone: zone })}
           >
             {busy ? tr('正在保存') : tr('保存背景时间')}
           </button>

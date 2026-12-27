@@ -107,7 +107,7 @@ def install_import_api(app, texts, files, owner, metadata, hotwords):
             "permissions": request.state.account.get("permissions", []),
             "import_date": {
                 "format": "YYYY-MM-DD",
-                "timezone": "Asia/Shanghai",
+                "timezone": store.zone.key,
                 "time": "23:00",
                 "optional": True,
                 "correction_url": PREFIX + "/recordings/{rid}/date",
@@ -255,13 +255,14 @@ def install_import_api(app, texts, files, owner, metadata, hotwords):
                 rid = uuid.uuid4().hex
                 now = time.time()
                 db.execute(
-                    "INSERT INTO recordings(id,client_id,title,owner_id,created_at,status,source_type,original_filename,title_user_set,folder_id,folder_source,folder_revision) VALUES (?,?,?,?,?,'created','audio_import',?,?,?,?,?)",
+                    "INSERT INTO recordings(id,client_id,title,owner_id,created_at,meeting_timezone,status,source_type,original_filename,title_user_set,folder_id,folder_source,folder_revision) VALUES (?,?,?,?,?,?,'created','audio_import',?,?,?,?,?)",
                     (
                         rid,
                         "api-audio:" + rid,
                         body.title.strip() or body.filename,
                         uid,
-                        import_dates.created_at(body.import_date, now),
+                        import_dates.created_at(body.import_date, now, store.zone),
+                        store.zone.key,
                         body.filename,
                         int(bool(body.title.strip())),
                         body.folder_id,
@@ -374,7 +375,7 @@ def install_import_api(app, texts, files, owner, metadata, hotwords):
     def correct_date(rid: str, body: DateCorrection, request: Request):
         uid = owner(request)
         record(uid, rid)
-        target = import_dates.created_at(body.import_date, None)
+        target = import_dates.created_at(body.import_date, None, store.zone)
         with store.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(

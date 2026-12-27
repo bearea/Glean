@@ -8,8 +8,8 @@ from fastapi import Request
 from fastapi.responses import JSONResponse, Response
 
 from ..documents import DocumentService
-from .contracts import ZONE, day, digest, dump, fail, uncursor
 from .contracts import cursor as encode_cursor
+from .contracts import day, digest, dump, fail, uncursor
 from .editorial import reference_text
 from .policy import allows, normalize_scope
 from .service import EchoService
@@ -125,7 +125,9 @@ def install_echo(app, recordings, settings, owner):
     @app.post("/api/echo/yesterday", status_code=202)
     def yesterday(body: dict, request: Request):
         return service.queue(
-            uid(request), (datetime.now(ZONE).date() - timedelta(days=1)).isoformat(), body
+            uid(request),
+            (datetime.now(recordings.zone).date() - timedelta(days=1)).isoformat(),
+            body,
         )
 
     @app.post("/api/echo/days/{eid}/read")

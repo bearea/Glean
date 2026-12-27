@@ -1,11 +1,11 @@
 import { test } from 'node:test';
+import { libraryDay } from '../src/libraryTime';
 import assert from 'node:assert/strict';
 import {
   acknowledgeDay,
   echoApi,
   echoPollDelay,
   normalizeSettings,
-  shanghaiDay,
   unreadDay,
 } from '../src/echo/echoApi';
 import type { EchoDay, EchoSettings } from '../src/echo/echoTypes';
@@ -19,9 +19,9 @@ const day = {
   coverage: null,
 } as EchoDay;
 test('北京时间昨日跨午夜与月末正确，不使用本地时区', () => {
-  assert.equal(shanghaiDay(Date.parse('2026-10-17T16:00:00Z')), '2026-10-18');
-  assert.equal(shanghaiDay(Date.parse('2026-10-17T16:00:00Z'), -1), '2026-10-17');
-  assert.equal(shanghaiDay(Date.parse('2026-11-01T00:00:00+08:00'), -1), '2026-10-31');
+  assert.equal(libraryDay(Date.parse('2026-10-17T16:00:00Z')), '2026-10-18');
+  assert.equal(libraryDay(Date.parse('2026-10-17T16:00:00Z'), -1), '2026-10-17');
+  assert.equal(libraryDay(Date.parse('2026-11-01T00:00:00+08:00'), -1), '2026-10-31');
 });
 test('默认scope空对象兼容旧/首次账号，未读独立于运行态', () => {
   const value = normalizeSettings({

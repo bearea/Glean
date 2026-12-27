@@ -4,6 +4,7 @@ import json
 import logging
 import time
 
+from ..library_time import read_clock
 from ..material import source_type
 from .contracts import digest, dump, local_day
 from .editorial import minutes_text
@@ -131,7 +132,7 @@ class Sources:
         ingestion = (
             prior["ingestion_day"]
             if prior and json.loads(prior["current_binding_json"]).get("day_override")
-            else local_day(ingested)
+            else local_day(ingested, self.store.zone if self.store is not None else read_clock(db))
         )
         event_at = (
             r.get("event_at")
@@ -383,8 +384,8 @@ class Sources:
                     if from_day:
                         from .contracts import window
 
-                        start = window(from_day)[0]
-                        end = window(to_day or from_day)[1]
+                        start = window(from_day, self.store.zone)[0]
+                        end = window(to_day or from_day, self.store.zone)[1]
                         clock = (
                             "ingested_at"
                             if kind == "document"
@@ -449,7 +450,7 @@ class Sources:
     def sync_missing_day(self, db, owner, value):
         from .contracts import window
 
-        start, end = window(value)
+        start, end = window(value, self.store.zone)
         for kind, table, clock in [
             ("recording", "recordings", "COALESCE(recorded_at,created_at)"),
             ("document", "imported_documents", "ingested_at"),

@@ -35,7 +35,7 @@ cd Glean
 docker compose up -d --build --wait
 ```
 
-1. Open [127.0.0.1:8787](http://127.0.0.1:8787) and create the owner account. First-time setup closes after registration.
+1. Open [127.0.0.1:8787](http://127.0.0.1:8787) and create the owner account. Check **Library time zone** first. It sets the day boundary for all devices and is fixed after registration.
 2. Select **Load sample recording** in the empty library. Open **Excerpts and search** if necessary, then select **Search**.
 3. Enter `offline`. Press **00:06** to listen or **S1** to inspect the cited text.
 4. For your own files choose **Import → Audio with optional captions**. An audio file alone is enough for playback. Add SRT or WebVTT captions for timed search.
@@ -83,7 +83,7 @@ This release is a single-owner web app. The default install listens on loopback.
 
 Model services are optional and may charge for usage. Enabled services receive relevant content, including audio or images when needed. Web imports contact the source site. Enrolling someone’s voice requires their consent. See [data flows](docs/providers.md#what-leaves-the-server) and [security reporting](SECURITY.md).
 
-Time-linked playback needs timestamps. Accuracy depends on the supplied captions or transcription provider. Echo groups days in Asia/Shanghai. Browser support for capturing system audio varies.
+Time-linked playback needs timestamps. Accuracy depends on the supplied captions or transcription provider. Browser support for capturing system audio varies.
 
 ## Contributing
 

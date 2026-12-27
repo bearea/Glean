@@ -234,7 +234,7 @@ def test_recovery_refuses_unsafe_or_incomplete_reports(echo, case):
 
 
 def test_filtering_suggestions_does_not_hide_day_not_closed(echo, monkeypatch):
-    monkeypatch.setattr("glean.echo.pipeline.local_day", lambda now: DAY)
+    monkeypatch.setattr("glean.echo.pipeline.local_day", lambda now, zone: DAY)
     result = generate(echo)
     assert result["state"] == "partial"
     assert result["coverage"]["reason_codes"] == ["day_not_closed"]

@@ -1,3 +1,4 @@
+import { libraryZone } from '../libraryTime';
 import { t as tr, locale as uiLocale } from '../i18n';
 import RichDocument from '../RichDocument';
 import type { ImportedDocument } from './echoTypes';
@@ -85,7 +86,8 @@ export default function EchoEvidence({
       {!reference && (
         <>
           <p>
-            {tr('按收录日')} {day.local_date} {tr('· 北京时间。收录日期不代表事件发生日期。')}
+            {tr('按收录日')} {day.local_date}{' '}
+            {tr('· {0}。收录日期不代表事件发生日期。', libraryZone)}
           </p>
           <p>
             {day.coverage?.enumeration_complete === false
@@ -108,7 +110,7 @@ export default function EchoEvidence({
                   {tr('收录')} {s.ingestion_day || tr('未知')} {tr('· 发生日期')}{' '}
                   {s.event_at
                     ? new Date(s.event_at * 1000).toLocaleDateString(uiLocale, {
-                        timeZone: 'Asia/Shanghai',
+                        timeZone: libraryZone,
                       })
                     : tr('未知')}
                 </small>

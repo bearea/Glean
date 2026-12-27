@@ -1,5 +1,10 @@
 // Chinese source messages are the catalog keys. Preserve numbered placeholders.
 export const en = {
+  资料库时区: 'Library time zone',
+  '用于日期筛选和每日回响，建库后固定。':
+    'Used for date filters and daily Echo. Fixed after setup.',
+  '服务器不支持这个时区。请选择其他城市或 UTC。':
+    'This time zone is unavailable on the server. Choose another city or UTC.',
   报告更新中: 'Updating report',
   重试更新报告: 'Retry report update',
   更新报告: 'Update report',
@@ -344,7 +349,8 @@ export const en = {
   正在登录: 'Signing in',
   注册并进入: 'Create account',
   登录: 'Sign in',
-  '你的录音和文字，仅对自己的账户可见。': 'Only your account can access your recordings and text.',
+  '默认仅你可见。分享和模型服务可按需开启。':
+    'Private by default. Sharing and model services are optional.',
   此段没有有效的音频时间: 'No valid timestamp for this section',
   请先保存原音: 'Save the audio first',
   编辑稿为空: 'Edited transcript is empty',
@@ -983,7 +989,7 @@ export const en = {
     'Showing recording time. Save to confirm the meeting time.',
   '已人工确认会议时间，取消不会修改。': 'Meeting time confirmed. Cancel to leave it unchanged.',
   '尚无已确认会议时间，填写并保存后确认。': 'Set and save a meeting time to confirm it.',
-  '日期和时间 · Asia/Shanghai': 'Date and time · Asia/Shanghai',
+  '日期和时间 · {0}': 'Date and time · {0}',
   文稿日期和时间: 'Document date and time',
   清除人工确认: 'Clear confirmation',
   '清除后使用真实录音时间作背景。': 'Use the original recording time instead.',
@@ -1549,8 +1555,7 @@ export const en = {
   按收录日期选择回响: 'Select Echo by date added',
   上一周: 'Previous week',
   下一周: 'Next week',
-  '今天 · ': 'Today · ',
-  ' · 北京时间': ' · Beijing time',
+  '今天 · {0} · {1}': 'Today · {0} · {1}',
   本周: 'This week',
   按收录日期: 'By date added',
   左右滑动切换周: 'Swipe to change week',
@@ -1655,8 +1660,7 @@ export const en = {
   来源依据: 'Evidence',
   覆盖范围: 'Coverage',
   按收录日: 'By date added',
-  '· 北京时间。收录日期不代表事件发生日期。':
-    '· Beijing time. Dates added may differ from event dates.',
+  '· {0}。收录日期不代表事件发生日期。': '· {0}. Dates added may differ from event dates.',
   '正在统计，当前页不作为资料总数': 'Counting sources. This page shows only a subset.',
   '已纳入 {0} / {1} 份可用资料': 'Included {0} of {1} available sources',
   资料: 'Source',
@@ -1718,8 +1722,8 @@ export const en = {
   自动整理: 'Automatic review',
   自动整理回响: 'Generate Echo automatically',
   每天开始时间: 'Daily start time',
-  '默认关闭，保存后才会启用。按北京时间整理前一天的资料，从启用当天收录的资料开始。':
-    'Off by default. Save to enable. Each run covers the previous day in Beijing time, starting with sources added on the day you enable it.',
+  '默认关闭。保存并启用后，每天按 {0} 时区整理前一天的资料，从启用当天开始。':
+    'Off by default. Save to start reviewing the previous day in {0}. Only material added from today onwards is included.',
   跨日跟进: 'Follow-ups',
   自动发现后续进展: 'Find later updates automatically',
   将新资料与先前未完成的事项一同分析: 'Analyze new sources alongside earlier open items',

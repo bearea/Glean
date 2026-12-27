@@ -1,3 +1,4 @@
+import { libraryZone } from './libraryTime';
 import { t as tr, locale as uiLocale } from './i18n';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -627,7 +628,7 @@ export default function VoiceprintsSheet({
                     <p>
                       {tr('更新于')}{' '}
                       {new Date(person.updated_at * 1000).toLocaleDateString(uiLocale, {
-                        timeZone: 'Asia/Shanghai',
+                        timeZone: libraryZone,
                       })}
                     </p>
                   </div>

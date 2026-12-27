@@ -49,7 +49,7 @@ def reconcile(service, owner, eid, *, expected_revision, expected_body_sha256, a
         if (
             current["state"] != "partial"
             or current["dirty_at"] is not None
-            or eid >= local_day(time.time())
+            or eid >= local_day(time.time(), service.store.zone)
             or revision["visibility"] != "visible"
             or not body.get("items")
             or not coverage.get("enumeration_complete")

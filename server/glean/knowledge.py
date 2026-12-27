@@ -9,7 +9,6 @@ import unicodedata
 from datetime import date, datetime, timedelta
 from datetime import time as daytime
 from typing import Literal
-from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
@@ -263,7 +262,7 @@ class Knowledge:
                     day = date.fromisoformat(scope[key]) + (
                         timedelta(days=1) if add_day else timedelta()
                     )
-                    stamp = datetime.combine(day, daytime(), ZoneInfo("Asia/Shanghai")).timestamp()
+                    stamp = datetime.combine(day, daytime(), self.store.zone).timestamp()
                     clauses.append("r.created_at" + operator + "?")
                     params.append(stamp)
         return " AND ".join(clauses), params

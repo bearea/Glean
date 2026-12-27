@@ -71,7 +71,8 @@ def test_real_start_unknown_upload_and_context_cas(tmp_path, monkeypatch):
 def test_context_sources_versions_meeting_stale_and_server_clock(tmp_path, monkeypatch):
     clock_calls = []
 
-    def clock():
+    def clock(**options):
+        assert options["timezone"] == "Asia/Shanghai"
         clock_calls.append(1)
         return runtime_context(datetime(2025, 12, 31, 16, 3, tzinfo=timezone.utc))
 

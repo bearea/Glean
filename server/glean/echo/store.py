@@ -18,6 +18,10 @@ class EchoStore:
 
         install_tracking(recordings)
 
+    @property
+    def zone(self):
+        return self.recordings.zone
+
     @contextmanager
     def connect(self):
         db = sqlite3.connect(self.path, timeout=3)
@@ -31,11 +35,11 @@ class EchoStore:
             db.close()
 
     def ensure_day(self, db, owner, value):
-        start, end = window(value)
+        start, end = window(value, self.zone)
         now = time.time()
         db.execute(
-            "INSERT OR IGNORE INTO echo_days(owner_id,id,local_date,window_start_utc,window_end_utc,state,updated_at) VALUES (?,?,?,?,?,'scheduled',?)",
-            (owner, value, value, start, end, now),
+            "INSERT OR IGNORE INTO echo_days(owner_id,id,local_date,timezone,window_start_utc,window_end_utc,state,updated_at) VALUES (?,?,?,?,?,?,'scheduled',?)",
+            (owner, value, value, self.zone.key, start, end, now),
         )
         return dict(
             db.execute(

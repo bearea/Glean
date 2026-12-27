@@ -1,3 +1,4 @@
+import { libraryZone } from '../libraryTime';
 import { t as tr } from '../i18n';
 import { Check, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -153,7 +154,10 @@ export default function EchoSettings({
           </label>
         </div>
         <p className="echo-settings-note">
-          {tr('默认关闭，保存后才会启用。按北京时间整理前一天的资料，从启用当天收录的资料开始。')}
+          {tr(
+            '默认关闭。保存并启用后，每天按 {0} 时区整理前一天的资料，从启用当天开始。',
+            libraryZone,
+          )}
         </p>
         <h3>{tr('跨日跟进')}</h3>
         <div className="echo-settings-group">

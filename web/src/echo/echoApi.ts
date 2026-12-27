@@ -165,15 +165,6 @@ export const echoApi = {
       signal,
     ),
 };
-export function shanghaiDay(now = Date.now(), offset = 0) {
-  const date = new Date(now + offset * 86400000);
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
-}
 export function unreadDay(
   day: Pick<EchoDay, 'current_revision' | 'read_revision' | 'has_update' | 'unread'>,
 ) {

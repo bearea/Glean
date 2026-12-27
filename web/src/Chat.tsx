@@ -1,3 +1,4 @@
+import { libraryZone, libraryDay } from './libraryTime';
 import { t as tr, locale as uiLocale } from './i18n';
 import { installation } from './installation';
 import MobileSheet from './MobileSheet';
@@ -69,25 +70,19 @@ function chatLabel(item?: Conversation | null) {
 function chatTime(value: number) {
   if (!value) return '';
   const date = new Date(value * 1000),
-    today = new Date();
-  const day = (d: Date) =>
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Asia/Shanghai',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(d);
+    day = libraryDay(date.getTime()),
+    now = Date.now();
   const time = new Intl.DateTimeFormat(uiLocale, {
-    timeZone: 'Asia/Shanghai',
+    timeZone: libraryZone,
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
   }).format(date);
-  return day(date) === day(today)
+  return day === libraryDay(now)
     ? tr('今天 {0}', time)
-    : day(date) === day(new Date(Date.now() - 86400000))
+    : day === libraryDay(now, -1)
       ? tr('昨天 {0}', time)
-      : `${day(date)} ${time}`;
+      : `${day} ${time}`;
 }
 export default function Chat({
   imageContext,

@@ -1,3 +1,4 @@
+import { libraryZone } from '../libraryTime';
 import { t as tr } from '../i18n';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { EchoCalendarDate } from './echoTypes';
@@ -186,7 +187,7 @@ export default function EchoCalendar({
         </div>
         <button
           className="echo-today"
-          title={tr('今天 · ') + today + tr(' · 北京时间')}
+          title={tr('今天 · {0} · {1}', today, libraryZone)}
           onClick={() => {
             move(last, true);
             onToday();

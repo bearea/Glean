@@ -11,7 +11,8 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta
 from datetime import time as daytime
 from pathlib import Path
-from zoneinfo import ZoneInfo
+
+from .library_time import install_clock
 
 
 class RecordingStore:
@@ -25,6 +26,7 @@ class RecordingStore:
         self.path.chmod(0o600)
         with self.connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
+            self.zone = install_clock(db)
             columns = {r[1] for r in db.execute("PRAGMA table_info(recordings)")}
             if columns and "owner_id" not in columns:
                 db.execute("ALTER TABLE recordings RENAME TO recordings_legacy_v0")
@@ -117,14 +119,14 @@ class RecordingStore:
             rid = uuid.uuid4().hex
             if folder_id is not None:
                 db.execute(
-                    "INSERT INTO recordings(id,client_id,title,owner_id,created_at,status,folder_id,folder_source,folder_revision) VALUES (?,?,?,?,?,'created',?,'manual',1)",
-                    (rid, client_id, title, owner_id, time.time(), folder_id),
+                    "INSERT INTO recordings(id,client_id,title,owner_id,created_at,status,meeting_timezone,folder_id,folder_source,folder_revision) VALUES (?,?,?,?,?,'created',?,?,'manual',1)",
+                    (rid, client_id, title, owner_id, time.time(), self.zone.key, folder_id),
                 )
                 db.execute("UPDATE recordings SET source_type=? WHERE id=?", (source_type, rid))
                 return dict(db.execute("SELECT * FROM recordings WHERE id=?", (rid,)).fetchone())
             db.execute(
-                "INSERT OR IGNORE INTO recordings(id,client_id,title,owner_id,created_at,status) VALUES (?,?,?,?,?,?)",
-                (rid, client_id, title, owner_id, time.time(), "created"),
+                "INSERT OR IGNORE INTO recordings(id,client_id,title,owner_id,created_at,status,meeting_timezone) VALUES (?,?,?,?,?,?,?)",
+                (rid, client_id, title, owner_id, time.time(), "created", self.zone.key),
             )
             db.execute("UPDATE recordings SET source_type=? WHERE id=?", (source_type, rid))
             return dict(
@@ -283,9 +285,7 @@ class RecordingStore:
             if day:
                 boundary = day + timedelta(days=1) if add_day else day
                 clauses.append("created_at" + operator + "?")
-                params.append(
-                    datetime.combine(boundary, daytime(), ZoneInfo("Asia/Shanghai")).timestamp()
-                )
+                params.append(datetime.combine(boundary, daytime(), self.zone).timestamp())
         if folder == "unfiled":
             clauses.append("folder_id IS NULL")
         elif folder and folder != "all":

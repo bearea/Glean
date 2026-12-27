@@ -3,8 +3,6 @@
 import time
 from datetime import datetime, timedelta
 
-from .contracts import ZONE
-
 
 class Scheduler:
     def __init__(self, service):
@@ -27,8 +25,10 @@ class Scheduler:
             s = self.service.settings(owner)
             if not s["enabled"] or s["next_due_at"] > now:
                 continue
-            first = datetime.fromtimestamp(s["next_due_at"], ZONE).date() - timedelta(days=1)
-            yesterday = datetime.fromtimestamp(now, ZONE).date() - timedelta(days=1)
+            first = datetime.fromtimestamp(s["next_due_at"], self.store.zone).date() - timedelta(
+                days=1
+            )
+            yesterday = datetime.fromtimestamp(now, self.store.zone).date() - timedelta(days=1)
             first = max(first, yesterday - timedelta(days=6))
             while first <= yesterday:
                 value = first.isoformat()
@@ -61,7 +61,7 @@ class Scheduler:
                 db.execute("BEGIN IMMEDIATE")
                 s = self.service.settings(d["owner_id"], db)
                 age = (
-                    datetime.fromtimestamp(now, ZONE).date()
+                    datetime.fromtimestamp(now, self.store.zone).date()
                     - datetime.fromisoformat(d["local_date"]).date()
                 ).days
                 if (

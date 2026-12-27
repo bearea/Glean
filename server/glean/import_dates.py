@@ -1,20 +1,18 @@
-"""Explicit import day (Shanghai 23:00), with immutable receipt-time provenance."""
+"""Explicit import day (23:00 in the library calendar), with immutable receipt-time provenance."""
 
 import re
 import time
 from datetime import date, datetime
 from datetime import time as daytime
-from zoneinfo import ZoneInfo
 
+from fastapi import HTTPException
 from pydantic import BaseModel, Field, field_validator
-
-ZONE = ZoneInfo("Asia/Shanghai")
 
 
 class ImportDate(BaseModel):
     import_date: str | None = Field(
         default=None,
-        description="YYYY-MM-DD in Asia/Shanghai; created_at is set to 23:00 on this day. Omit to retain receipt time.",
+        description="Dates use YYYY-MM-DD. The entry is filed at 23:00 in the library time zone. Omit to retain receipt time.",
     )
 
     @field_validator("import_date")
@@ -25,15 +23,22 @@ class ImportDate(BaseModel):
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
             raise ValueError("invalid_import_date")
         day = date.fromisoformat(value)
-        if day > datetime.now(ZONE).date() or day < date(1970, 1, 1):
+        if day < date(1970, 1, 1):
             raise ValueError("invalid_import_date")
         return value
 
 
-def created_at(import_date, received_at):
+def created_at(import_date, received_at, zone):
     if import_date is None:
         return received_at
-    return datetime.combine(date.fromisoformat(import_date), daytime(23), ZONE).timestamp()
+    day = date.fromisoformat(import_date)
+    if day > datetime.now(zone).date():
+        raise HTTPException(422, "invalid_import_date")
+    # A small number of zones skip 23:00 or an entire date at a transition.
+    stamp = datetime.combine(day, daytime(23), zone).timestamp()
+    if datetime.fromtimestamp(stamp, zone).date() != day:
+        raise HTTPException(422, "invalid_import_date")
+    return stamp
 
 
 def install(store):

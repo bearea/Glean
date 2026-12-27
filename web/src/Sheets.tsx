@@ -1,3 +1,4 @@
+import { libraryZone } from './libraryTime';
 import { t as tr, locale as uiLocale } from './i18n';
 import Providers from './Providers';
 import LanguageSwitch from './LanguageSwitch';
@@ -122,7 +123,7 @@ export function SettingsSheet({
                   {expiry
                     ? tr('有效期至 ') +
                       new Date(expiry * 1000).toLocaleString(uiLocale, {
-                        timeZone: 'Asia/Shanghai',
+                        timeZone: libraryZone,
                         year: 'numeric',
                         month: '2-digit',
                         day: '2-digit',
@@ -144,6 +145,10 @@ export function SettingsSheet({
               <div className="settings-row">
                 <span>{tr('界面语言')}</span>
                 <LanguageSwitch disabled={busy} />
+              </div>
+              <div className="settings-row">
+                <span>{tr('资料库时区')}</span>
+                <bdi className="library-zone">{libraryZone}</bdi>
               </div>
             </div>
             <h3>{tr('显示')}</h3>
