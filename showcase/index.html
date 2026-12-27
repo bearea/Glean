@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>Glean · Find a line. Hear the moment.</title>
+    <meta
+      name="description"
+      content="Search a short voice note and play the exact words you found. A working sample of Glean, an open-source, self-hosted journal."
+    />
+    <link rel="icon" href="squirrel.svg" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="sample.css" />
+    <script type="module" src="sample.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="wordmark" href="https://github.com/bearea/Glean">
+        <img src="squirrel.svg" width="45" height="45" alt="" />Glean
+      </a>
+      <nav>
+        <button type="button" lang="zh-CN" id="language">简体中文</button>
+        <a class="install" id="install" href="https://github.com/bearea/Glean#quick-start">
+          <span data-copy="install">Host Glean</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" /></svg>
+        </a>
+      </nav>
+    </header>
+    <main>
+      <section class="find" aria-labelledby="title">
+        <h1 id="title">
+          <span data-copy="first">Find a line.</span><br /><span data-copy="second"
+            >Hear the moment.</span
+          >
+        </h1>
+        <p data-copy="intro">
+          Search this short voice note. Play a match to check the exact words.
+        </p>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15.5 15.5 6 6" />
+          </svg>
+          <input
+            id="query"
+            type="search"
+            maxlength="96"
+            spellcheck="false"
+            autocomplete="off"
+            aria-label="Search the transcript"
+            placeholder="Search the transcript"
+            disabled
+          />
+        </label>
+        <div id="suggestions"></div>
+        <p id="notice" role="status" aria-live="polite">Loading the sample…</p>
+        <div id="matches"></div>
+      </section>
+      <section class="note" aria-labelledby="note-title">
+        <div class="note-title">
+          <h2 id="note-title" data-copy="subject">Why did the beta move?</h2>
+          <p data-copy="synthetic">Fictional release update · Synthetic voice</p>
+        </div>
+        <div class="transport">
+          <button id="play" class="circle" type="button" disabled aria-label="Play recording">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="triangle" d="M7 4v16l13-8Z" />
+              <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z" />
+            </svg>
+          </button>
+          <div class="timeline">
+            <div class="wave">
+              <svg
+                id="waveform"
+                viewBox="0 0 500 70"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              ></svg>
+              <input
+                id="seek"
+                type="range"
+                min="0"
+                max="22"
+                step=".01"
+                value="0"
+                disabled
+                aria-label="Seek recording"
+              />
+            </div>
+            <div class="times"><span id="elapsed">00:00</span><span id="duration">00:21</span></div>
+          </div>
+        </div>
+        <p role="alert" id="failure" hidden></p>
+        <ol id="transcript"></ol>
+        <audio id="recording" preload="auto"></audio>
+        <noscript
+          ><audio controls src="release.mp3"></audio>
+          <p>Enable JavaScript to search this clip.</p></noscript
+        >
+      </section>
+    </main>
+    <footer>
+      <p data-copy="scope">
+        This sample runs in your browser. Glean stores your own notes on your server.
+      </p>
+      <div>
+        <a
+          id="video"
+          href="https://github.com/bearea/Glean/releases/download/v0.1.0/Glean-tour-en.mp4"
+          data-copy="video"
+          >Watch the app</a
+        >
+        <a href="release.mp3" download data-copy="audio">Audio</a>
+        <a href="release.vtt" download data-copy="captions">Captions</a>
+        <a href="https://github.com/bearea/Glean">GitHub</a>
+      </div>
+    </footer>
+  </body>
+</html>

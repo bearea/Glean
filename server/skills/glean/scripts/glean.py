@@ -7,12 +7,18 @@ import json
 import sys
 from pathlib import Path
 
+from cli_language import label
 from echo_monitor import check, check_error, compact
 from glean_client import Client, ClientError, configure
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Glean 资料查询、每日回响与音频和文本导入工具")
+    parser = argparse.ArgumentParser(
+        description=label(
+            "Search Glean, read daily Echo reports and import recordings or notes.",
+            "Glean 资料查询、每日回响与音频和文本导入工具",
+        )
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     auth = sub.add_parser("auth")
     auth.add_argument("action", choices=["configure", "status"])
@@ -46,7 +52,10 @@ def main():
     scan.add_argument("--cursor")
     scan.add_argument("--limit", type=int, default=12)
     scan.add_argument("--max-bytes", type=int, default=16000)
-    echo = sub.add_parser("echo", help="读取服务器已生成每日回响，仅GET")
+    echo = sub.add_parser(
+        "echo",
+        help=label("Read existing Echo reports (GET only).", "读取服务器已生成每日回响，仅GET"),
+    )
     echo_sub = echo.add_subparsers(dest="echo_action", required=True)
     yesterday = echo_sub.add_parser("yesterday")
     get = echo_sub.add_parser("get")
@@ -63,18 +72,34 @@ def main():
     watch.add_argument("--date")
     for action in (yesterday, get, changes, source, watch):
         action.add_argument("--format", choices=["json", "text"], default="json")
-    ingest = sub.add_parser("import", help="导入音频、文本或图文 ZIP 并生成纪要")
+    ingest = sub.add_parser(
+        "import",
+        help=label(
+            "Import audio, text or illustrated documents and create notes.",
+            "导入音频、文本或图文 ZIP 并生成纪要",
+        ),
+    )
     actions = ingest.add_subparsers(dest="import_action", required=True)
     actions.add_parser("folders")
     actions.add_parser("capabilities")
     actions.add_parser("schema")
     for kind in ("text", "document", "illustrated", "audio"):
         action = actions.add_parser(kind)
-        action.add_argument("--id", required=True, help="稳定的幂等 ID，重试保持不变")
+        action.add_argument(
+            "--id",
+            required=True,
+            help=label(
+                "Reuse this import ID for retries of the same item.", "稳定的幂等 ID，重试保持不变"
+            ),
+        )
         action.add_argument("--title", default="")
         action.add_argument("--folder")
         action.add_argument(
-            "--date", help="归属日期 YYYY-MM-DD（北京时间23:00）；补录传目标日，正常传当天"
+            "--date",
+            help=label(
+                "Journal day as YYYY-MM-DD. Backdated items use 23:00 in Asia/Shanghai.",
+                "归属日期 YYYY-MM-DD（北京时间23:00）；补录传目标日，正常传当天",
+            ),
         )
         action.add_argument("--wait", action="store_true")
         action.add_argument("--timeout", type=float, default=180)
@@ -87,16 +112,33 @@ def main():
     state = actions.add_parser("status")
     identifier = state.add_mutually_exclusive_group(required=True)
     identifier.add_argument("--recording")
-    identifier.add_argument("--id", help="文本或文档的 client_import_id")
-    identifier.add_argument("--illustrated-id", help="图文 ZIP 的 client_import_id")
+    identifier.add_argument(
+        "--id",
+        help=label("Client import ID for text or a document.", "文本或文档的 client_import_id"),
+    )
+    identifier.add_argument(
+        "--illustrated-id",
+        help=label("Client import ID for an illustrated ZIP.", "图文 ZIP 的 client_import_id"),
+    )
     update = actions.add_parser("update-text")
-    update.add_argument("--title", help="同一事务更新标题；省略则保留原标题")
+    update.add_argument(
+        "--title",
+        help=label(
+            "Change the title with this edit. Omit to keep it.",
+            "同一事务更新标题；省略则保留原标题",
+        ),
+    )
     update.add_argument("--recording", required=True)
     update.add_argument("--text-file", required=True)
     update.add_argument("--request-id", required=True)
     update.add_argument("--expected-text-sha256", required=True)
     update.add_argument(
-        "--regenerate", action="store_true", help="显式重生成失败或已过期产物，可能调用模型"
+        "--regenerate",
+        action="store_true",
+        help=label(
+            "Retry failed or stale reports. This can call a model provider.",
+            "显式重生成失败或已过期产物，可能调用模型",
+        ),
     )
     update.add_argument("--wait", action="store_true")
     update.add_argument("--timeout", type=float, default=600)
@@ -113,7 +155,9 @@ def main():
             key = (
                 sys.stdin.readline(512).strip()
                 if args.key_stdin
-                else getpass.getpass("API Key（输入隐藏）: ").strip()
+                else getpass.getpass(
+                    label("Glean access key (hidden) > ", "API Key（输入隐藏）: ")
+                ).strip()
             )
             result = configure(key, args.base_url)
         else:

@@ -216,7 +216,7 @@ export function SettingsSheet({
               </button>
               <button className="settings-row" onClick={() => setKeysOpen(true)}>
                 <KeyRound size={18} />
-                <span>API Key</span>
+                <span>{tr('Glean 访问密钥')}</span>
                 <ChevronRight size={17} />
               </button>
             </div>

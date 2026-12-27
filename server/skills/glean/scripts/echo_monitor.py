@@ -9,6 +9,7 @@ import tempfile
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from cli_language import label
 from glean_client import ClientError
 
 QUIET = {"disabled", "not_generated", "no_material", "empty"}
@@ -194,23 +195,32 @@ def compact(result):
         return json.dumps(result, ensure_ascii=False)  # Changes preserve cursor and event states.
     if "excerpt" in result:
         return json.dumps(result, ensure_ascii=False)
+    revision = label("revision", "版本")
+    refs = label("refs", "来源")
+    follow_up = label("Follow-up", "后来的消息")
     lines = [
-        f"{result.get('local_date', result.get('id', ''))} · {result.get('state')} · revision {result.get('current_revision', result.get('revision'))}"
+        f"{result.get('local_date', result.get('id', ''))} · {result.get('state')} · {revision} {result.get('current_revision', result.get('revision'))}"
     ]
     coverage = result.get("coverage")
     if coverage is not None:
-        lines.append("coverage: " + json.dumps(coverage, ensure_ascii=False, separators=(",", ":")))
+        lines.append(
+            label("coverage: ", "覆盖情况：")
+            + json.dumps(coverage, ensure_ascii=False, separators=(",", ":"))
+        )
     body = result.get("body")
     if body:
         lines.extend([body.get("headline", ""), body.get("overview", "")])
         for item in body.get("items", []):
             lines.append(
-                f"[{item.get('kind')}] {item.get('text')} (refs: {', '.join(item.get('evidence_refs', []))})"
+                f"[{item.get('kind')}] {item.get('text')} ({refs}: {', '.join(item.get('evidence_refs', []))})"
             )
     for event in result.get("follow_ups", []):
         lines.append(
-            f"[后来的消息 · {event.get('origin_day')} → {event.get('new_day')} · {event.get('status')}] {event.get('text')} (revision {event.get('new_revision')}; refs: {', '.join(event.get('evidence_refs', []))})"
+            f"[{follow_up} · {event.get('origin_day')} → {event.get('new_day')} · {event.get('status')}] {event.get('text')} ({revision} {event.get('new_revision')}, {refs}: {', '.join(event.get('evidence_refs', []))})"
         )
     if result.get("job"):
-        lines.append("job: " + json.dumps(result["job"], ensure_ascii=False, separators=(",", ":")))
+        lines.append(
+            label("job: ", "任务：")
+            + json.dumps(result["job"], ensure_ascii=False, separators=(",", ":"))
+        )
     return "\n".join(lines)

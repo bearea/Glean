@@ -36,7 +36,7 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: web
@@ -53,6 +53,22 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.11"
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: uv sync --directory ../server --locked --no-dev
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx prettier --config .prettierrc --check ../showcase ../scripts/build-showcase.mjs
+      - run: node ../scripts/build-showcase.mjs
+      - name: Exercise a disposable library and the static sample
+        run: |
+          ../server/.venv/bin/python -m glean --data "$RUNNER_TEMP/glean-browser" --port 18787 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --retry 12 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:18787/api/health
+          npm run browser -- --disposable-origin http://127.0.0.1:18787
 
   container:
     runs-on: ubuntu-latest

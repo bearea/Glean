@@ -1,0 +1,76 @@
+// Export only the fictional recording and its viewer. No account or server data.
+import { execFileSync } from 'node:child_process';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+
+const root = new URL('../', import.meta.url);
+const output = new URL('site-build/', root);
+const sample = new URL('web/public/examples/', root);
+const sound = new URL('release.mp3', sample);
+const captions = new URL('release.vtt', sample);
+const text = await readFile(captions, 'utf8');
+
+function seconds(value) {
+  const [h, m, s] = value.split(':').map(Number);
+  return h * 3600 + m * 60 + s;
+}
+
+// The sample has exactly two lines per cue. The app uses its own full importer.
+const cues = text
+  .trim()
+  .split(/\r?\n\r?\n/)
+  .slice(1)
+  .map((block) => {
+    const [range, en, zh, ...extra] = block.split(/\r?\n/);
+    const [start, end] = range.split(' --> ').map(seconds);
+    assert(en && zh && !extra.length && start >= 0 && end > start, 'Invalid sample cue');
+    return { start, end, en, zh };
+  });
+
+const rate = 16000;
+const pcm = execFileSync(
+  'ffmpeg',
+  [
+    '-nostdin',
+    '-loglevel',
+    'error',
+    '-i',
+    fileURLToPath(sound),
+    '-ac',
+    '1',
+    '-ar',
+    String(rate),
+    '-f',
+    's16le',
+    'pipe:1',
+  ],
+  { maxBuffer: 4 * 1024 * 1024 },
+);
+const frames = pcm.length / 2;
+const duration = frames / rate;
+assert(cues.length > 0 && cues.at(-1).end <= duration);
+assert(cues.every((cue, i) => i === 0 || cue.start >= cues[i - 1].end));
+
+// Use the peak level of each interval, with a square-root scale for quiet syllables.
+const peaks = Array.from({ length: 100 }, (_, i) => {
+  let peak = 0;
+  for (let j = Math.floor((i * frames) / 100); j < Math.floor(((i + 1) * frames) / 100); j++) {
+    peak = Math.max(peak, Math.abs(pcm.readInt16LE(j * 2)));
+  }
+  return Math.round(32 * Math.sqrt(peak / 32768));
+});
+
+await mkdir(output, { recursive: true });
+for (const name of ['index.html', 'sample.css', 'sample.js']) {
+  await copyFile(new URL('showcase/' + name, root), new URL(name, output));
+}
+await copyFile(new URL('web/src/tokens.css', root), new URL('tokens.css', output));
+await copyFile(
+  new URL('web/public/brand-shizhen-squirrel-themed.svg', root),
+  new URL('squirrel.svg', output),
+);
+await copyFile(captions, new URL('release.vtt', output));
+await copyFile(sound, new URL('release.mp3', output));
+await writeFile(new URL('sample.json', output), JSON.stringify({ cues, duration, peaks }));
+console.log('Built the Glean sample in site-build/');

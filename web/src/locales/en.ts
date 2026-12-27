@@ -11,10 +11,10 @@ export const en = {
   撤销: 'Revoke',
   '完整 API Key 只显示一次。请确认已经保存，或明确放弃这把 Key 的完整内容。':
     'This is the only time the full key is shown. Save it now or confirm you no longer need it.',
-  'API Key 管理': 'API keys',
+  'Glean 访问密钥': 'Glean access keys',
   返回: 'Back',
-  '供 Glean Skill、Codex 或其他工具使用。默认只读资料与每日回响；选择导入权限后，可上传音频或文本并生成纪要。原有 Key 权限不变。':
-    'Use a key with the Glean skill, Codex, or other tools. Keys can read your library and daily Echo by default. Allow imports to upload audio or text and generate notes. Existing permissions stay the same.',
+  '授权命令行和其他工具访问 Glean。默认可读取资料和每日回响，允许导入后还可写入资料。第三方服务的密钥请在「模型与服务」中设置。':
+    'Give the CLI or other tools access to Glean. Keys can read your library and daily Echo by default. Allow imports to let a tool write to your library. Set third-party API keys in Model providers.',
   '请保存这把 Key': 'Save this key',
   '完整 Key 只在这里显示一次。关闭后可撤销并重新创建。':
     'You won’t see the full key again. If you lose it, revoke it and create another.',
@@ -2066,4 +2066,11 @@ export const en = {
   录音已保存: 'Recording saved',
   '两位用户在火车上断网后丢了笔记。':
     'Two people lost their notes when they went offline on the train.',
+  '输入原文中的词语，找到匹配的段落。点时间可回听原音。':
+    'Find a word or phrase in the transcript. Play a timestamp to hear the original audio.',
+  '可以搜索原文里的词语。': 'Search for words that appear in the original.',
+  '原文就绪后就能搜索。': 'Search becomes available when the source text is ready.',
+  '输入原文中的词语，查找所选资料里的匹配段落。': 'Find a word or phrase in the selected sources.',
+  断网: 'offline',
+  周五: 'Friday',
 } as const;

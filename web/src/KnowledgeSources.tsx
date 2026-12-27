@@ -384,7 +384,7 @@ export function SourcePreview({
             {tr('引用来自此版本')} ·{' '}
             {source.source_kind === 'transcript' ? tr('文本稿') : tr('纪要')}{' '}
             {typeof data.source.start_ms === 'number'
-              ? tr('原音段落起点 ') + clock(data.source.start_ms / 1000)
+              ? '· ' + tr('原音段落起点 ') + clock(data.source.start_ms / 1000)
               : ''}
             {data.source.edited ? tr('编辑稿未关联精确原音位置。') : ''}
           </footer>

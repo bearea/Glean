@@ -16,6 +16,11 @@ from glean_client import Client, ClientError
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/glean/scripts"
 
 
+@pytest.fixture(autouse=True)
+def language(monkeypatch):
+    monkeypatch.setenv("GLEAN_CLI_LANGUAGE", "en")
+
+
 @pytest.fixture
 def server():
     calls = []
@@ -252,7 +257,7 @@ def test_missing_credentials_cli_check_dedup_and_explicit_date(tmp_path):
     assert json.loads(first.stdout)["date"] == "2026-10-17"
 
 
-def test_monitor_follow_up_same_revision_new_sequence_once(server, tmp_path):
+def test_monitor_follow_up_same_revision_new_sequence_once(server, tmp_path, monkeypatch):
     base, calls, responses, _ = server
     client = Client("gln_fixture", base)
     path = tmp_path / "state.json"
@@ -280,6 +285,8 @@ def test_monitor_follow_up_same_revision_new_sequence_once(server, tmp_path):
     responses[endpoint] = value | {"change_seq": 3}
     assert check(client, path, "2026-10-17")["notify"]
     assert not check(client, path, "2026-10-17")["notify"]
+    assert "Follow-up" in compact(value)
+    monkeypatch.setenv("GLEAN_CLI_LANGUAGE", "zh-CN")
     assert "后来的消息" in compact(value) and "2026-09-01" in compact(value)
     assert "合成进展" not in path.read_text()
     assert all(method == "GET" for method, _, _ in calls)

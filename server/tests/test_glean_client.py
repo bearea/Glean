@@ -103,3 +103,21 @@ def test_client_rejects_insecure_remote_and_unsafe_config(tmp_path, monkeypatch)
     monkeypatch.delenv("GLEAN_CLI_KEY", raising=False)
     with pytest.raises(client.ClientError):
         client.Client()
+
+
+@pytest.mark.parametrize(
+    "locale,expected", [("zh-CN", "资料查询"), ("de", "Search Glean"), ("en", "Search Glean")]
+)
+def test_help_is_localized_without_reading_credentials(locale, expected, tmp_path):
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT / "glean.py"), "--help"],
+        capture_output=True,
+        text=True,
+        env={
+            **os.environ,
+            "GLEAN_CLI_LANGUAGE": locale,
+            "GLEAN_CLI_CONFIG": str(tmp_path / "missing"),
+        },
+        check=True,
+    )
+    assert expected in result.stdout

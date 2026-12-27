@@ -1,4 +1,5 @@
 import { t as tr } from './i18n';
+import { installation } from './installation';
 import { backgroundTimeLabel } from './recordingTime';
 import type { RecordingBackground } from './recordingTime';
 import { AudioLines, ChevronRight } from 'lucide-react';
@@ -38,6 +39,15 @@ export default function MeetingWelcome({
   disabled: boolean;
   send: (question: string) => void;
 }) {
+  const local = !installation.ai;
+  const sample = info?.summary?.minutes?.sections.some((section) =>
+    section.content.includes('Two people lost their notes when they went offline on the train.'),
+  );
+  const questions = local
+    ? sample
+      ? [tr('断网'), 'Maya', tr('周五')]
+      : []
+    : meetingQuestions(info);
   return (
     <section className="meeting-chat-welcome">
       <span className="meeting-chat-mark">
@@ -46,13 +56,19 @@ export default function MeetingWelcome({
       <p className="meeting-chat-date">{backgroundTimeLabel(info?.background || null)}</p>
       <h2>{info?.title || tr('这份录音')}</h2>
       <p>
-        {ready
-          ? tr('我可以帮你梳理重点，也可以围绕本次纪要提问。')
-          : tr('纪要就绪后，可以围绕本次录音提问。')}
+        {local
+          ? !ready
+            ? tr('原文就绪后就能搜索。')
+            : sample
+              ? tr('输入原文中的词语，找到匹配的段落。点时间可回听原音。')
+              : tr('可以搜索原文里的词语。')
+          : ready
+            ? tr('我可以帮你梳理重点，也可以围绕本次纪要提问。')
+            : tr('纪要就绪后，可以围绕本次录音提问。')}
       </p>
-      {ready && (
+      {ready && questions.length > 0 && (
         <div className="meeting-chat-questions">
-          {meetingQuestions(info).map((question) => (
+          {questions.map((question) => (
             <button key={question} disabled={disabled} onClick={() => send(question)}>
               <span>{question}</span>
               <ChevronRight size={17} />

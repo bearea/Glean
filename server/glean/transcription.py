@@ -18,20 +18,27 @@ def parse_transcript(payload, duration_ms):
     ):
         raise ValueError("missing_text")
     turns = []
-    for segment in payload.get("segments") or []:
+    segments = payload.get("segments")
+    for segment in segments if isinstance(segments, list) else []:
+        if not isinstance(segment, dict):
+            continue
         start, end = segment.get("start"), segment.get("end")
         text = segment.get("text")
         if not isinstance(text, str) or not text.strip():
             continue
-        if not all(type(t) in (int, float) and math.isfinite(t) for t in [start, end]):
+        if not all(type(t) is int or (type(t) is float and math.isfinite(t)) for t in (start, end)):
             continue
         if not 0 <= start < end or end * 1000 > duration_ms + 1000:
+            continue
+        begin_ms = round(start * 1000)
+        finish_ms = min(round(end * 1000), duration_ms)
+        if not 0 <= begin_ms < finish_ms:
             continue
         turns.append(
             {
                 "text": text.strip(),
-                "start_time": round(start * 1000),
-                "end_time": min(round(end * 1000), duration_ms),
+                "start_time": begin_ms,
+                "end_time": finish_ms,
                 "definite": True,
             }
         )

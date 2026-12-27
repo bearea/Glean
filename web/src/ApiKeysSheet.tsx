@@ -145,20 +145,20 @@ export default function ApiKeysSheet({
           className="native-sheet api-keys-sheet"
           role="dialog"
           aria-modal="true"
-          aria-label={tr('API Key 管理')}
+          aria-label={tr('Glean 访问密钥')}
         >
           <header>
             <button className="text-button" disabled={pending} onClick={close}>
               {tr('返回')}
             </button>
-            <h2>API Key</h2>
+            <h2>{tr('Glean 访问密钥')}</h2>
             <span className="sheet-header-space" />
           </header>
           <div className="sheet-content ios-scroll">
             <div className="api-key-intro">
               <p>
                 {tr(
-                  '供 Glean Skill、Codex 或其他工具使用。默认只读资料与每日回响；选择导入权限后，可上传音频或文本并生成纪要。原有 Key 权限不变。',
+                  '授权命令行和其他工具访问 Glean。默认可读取资料和每日回响，允许导入后还可写入资料。第三方服务的密钥请在「模型与服务」中设置。',
                 )}
               </p>
             </div>

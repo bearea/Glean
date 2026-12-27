@@ -1250,7 +1250,7 @@ export default function Chat({
                   <LoaderCircle size={18} className="spin" />
                 </div>
               ) : null}
-              {!isGlobal && (
+              {!isGlobal && !messages.length && !loading && (
                 <MeetingWelcome
                   info={meetingInfo}
                   ready={canSend}
@@ -1263,19 +1263,21 @@ export default function Chat({
                   <span>
                     <BrandMark size={54} />
                   </span>
-                  <h3>{tr('从纪要里找答案')}</h3>
+                  <h3>{installation.ai ? tr('从纪要里找答案') : tr('搜索原文')}</h3>
                   <p>
-                    {isGlobal
+                    {installation.ai
                       ? tr('仅基于所选范围回答，提供来源与覆盖说明。')
-                      : tr('围绕本份纪要提问，原文未提及的内容会明确说明。')}
+                      : tr('输入原文中的词语，查找所选资料里的匹配段落。')}
                   </p>
-                  <button
-                    className="suggestion"
-                    onClick={() => void send(tr('有哪些关键结论和待办？'))}
-                  >
-                    {tr('有哪些关键结论和待办？')}
-                    <ArrowUp size={14} />
-                  </button>
+                  {installation.ai && (
+                    <button
+                      className="suggestion"
+                      onClick={() => void send(tr('有哪些关键结论和待办？'))}
+                    >
+                      {tr('有哪些关键结论和待办？')}
+                      <ArrowUp size={14} />
+                    </button>
+                  )}
                 </div>
               )}
               {messages.map((message) => (

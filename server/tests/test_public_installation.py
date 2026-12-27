@@ -370,3 +370,58 @@ def test_record_only_keeps_original_and_allows_later_captions(owner):
     ).is_success
     assert owner.get(root).json()["latest_result"]["text"] == "Local"
     assert upload().status_code == 409
+
+
+@pytest.mark.parametrize("language", ["en", "zh"])
+async def test_provider_prompts_use_the_selected_language_and_keep_sources(tmp_path, language):
+    from glean.meeting_intelligence import MAP, Intelligence
+    from glean.report_prompts import ENGLISH_CHUNK, ENGLISH_MINUTES, ENGLISH_TITLE, SUMMARY, TITLE
+    from glean.simple_asr_store import RecordingStore
+
+    source = "Friday 改为 Tuesday"
+    sent = []
+
+    async def capture(settings, purpose, text, *, messages):
+        assert purpose == "minutes" and text == source
+        assert messages[1] == {"role": "user", "content": source}
+        sent.append(messages[0]["content"])
+        yield "ok"
+
+    service = Intelligence(
+        RecordingStore(tmp_path / "library.sqlite3"),
+        config(llm_provider="openai", llm_model="example", output_language=language),
+        capture,
+    )
+    for instruction in (TITLE, SUMMARY, MAP):
+        assert await service.complete(instruction, source) == "ok"
+    if language == "en":
+        assert sent == [ENGLISH_TITLE, ENGLISH_MINUTES, ENGLISH_CHUNK]
+    else:
+        for actual, instruction in zip(sent, (TITLE, SUMMARY, MAP), strict=True):
+            assert actual.startswith(instruction)
+
+
+def test_only_valid_seek_ranges_are_exposed_from_file_providers():
+    from glean.transcription import parse_transcript
+
+    text = "First line"
+    for invalid in (
+        None,
+        {"unknown": 1},
+        [
+            None,
+            8,
+            {"text": text, "start": 1, "end": 1.2},
+            {"text": text, "start": 0.7001, "end": 0.7002},
+            {"text": text, "start": 0, "end": True},
+        ],
+    ):
+        assert parse_transcript({"text": text, "segments": invalid}, 1000)["utterances"] == [
+            {"text": text, "definite": True}
+        ]
+    result = parse_transcript(
+        {"text": text, "segments": [{"text": text, "start": 0.3, "end": 1.12}]}, 1000
+    )
+    assert result["utterances"] == [
+        {"text": text, "definite": True, "start_time": 300, "end_time": 1000}
+    ]
