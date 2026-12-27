@@ -85,7 +85,22 @@ jobs:
           docker compose restart glean
           docker compose up --wait --wait-timeout 90
           python3 -c "import json, urllib.request; assert not json.load(urllib.request.urlopen('http://127.0.0.1:8787/api/setup'))['first_run']"
+      - name: Restore a cold backup to a clean volume
+        run: |
+          umask 077
+          archive="$RUNNER_TEMP/glean.tar.gz"
+          docker compose stop glean
+          docker compose run --rm -T --no-deps --entrypoint tar glean -C /data -czf - . > "$archive"
+          tar -tzf "$archive" >/dev/null
+          docker compose -p glean-restore run --rm -T --no-deps --entrypoint tar glean -C /data --no-same-owner -xzf - < "$archive"
+          docker compose -p glean-restore up -d --no-build --wait --wait-timeout 90
+          python3 -c "import json, urllib.request; assert not json.load(urllib.request.urlopen('http://127.0.0.1:8787/api/setup'))['first_run']"
+          docker compose -p glean-restore exec -T glean python -c 'from pathlib import Path; assert next(Path("/data/audio").rglob("*.mp3")).read_bytes() == Path("/app/web/dist/examples/release.mp3").read_bytes()'
       - if: failure()
-        run: docker compose logs --tail 60
+        run: |
+          docker compose logs --tail 60
+          docker compose -p glean-restore logs --tail 60
+      - if: always()
+        run: docker compose -p glean-restore down --volumes
       - if: always()
         run: docker compose down --volumes
