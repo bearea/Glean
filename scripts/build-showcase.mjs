@@ -96,6 +96,20 @@ await copyFile(captions, new URL('release.vtt', output));
 await copyFile(sound, new URL('release.mp3', output));
 await writeFile(new URL('sample.json', output), JSON.stringify({ cues, duration, peaks }));
 
+// A typo in a Pages link should fail the build before it reaches GitHub's image cache.
+const media = new Set([...images, 'squirrel.svg', 'release.mp3', 'release.vtt']);
+for (const doc of [
+  'README.md',
+  'README.zh-CN.md',
+  'docs/providers.md',
+  'docs/providers.zh-CN.md',
+]) {
+  const markdown = await readFile(new URL(doc, root), 'utf8');
+  for (const [, name] of markdown.matchAll(/https:\/\/bearea\.github\.io\/Glean\/([^\s)"?#]+)/g)) {
+    assert(media.has(name), `${doc} links to a file missing from Pages: ${name}`);
+  }
+}
+
 const [option, source] = process.argv.slice(2);
 if (option) {
   assert(option === '--tours' && source, 'Expected --tours <release directory>');
