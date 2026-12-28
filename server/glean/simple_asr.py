@@ -1598,6 +1598,11 @@ def create_app(
                 if not account_now or not record_now:
                     raise Problem("session_expired", "登录已失效，请重新登录", 401)
 
+        def cancel_stream_tasks():
+            for task in tasks:
+                if not task.done() and not task.cancelling():
+                    task.cancel()
+
         try:
             audit_task = asyncio.create_task(persist_periodically(persist_metrics, audit_stop))
             watcher = asyncio.create_task(session_watch())
@@ -1645,6 +1650,9 @@ def create_app(
                 "details": details,
             }
             outcome = "failed"
+            # Stop the relay before yielding to SQLite. A late provider final must
+            # not be saved or delivered while the timeout write is pending.
+            cancel_stream_tasks()
             try:
                 await asyncio.to_thread(store.stop, rid, "failed", error, segment_id)
             except Exception:
@@ -1660,9 +1668,7 @@ def create_app(
                     if audit_task:
                         audit_stop.set()
                         await asyncio.gather(audit_task, return_exceptions=True)
-                    for task in tasks:
-                        if not task.done():
-                            task.cancel()
+                    cancel_stream_tasks()
                     await asyncio.gather(*tasks, return_exceptions=True)
                     if recording_handlers.get(uid, {}).get("cleanup_failed"):
                         metrics.mark("upstream_close_unconfirmed_ms")

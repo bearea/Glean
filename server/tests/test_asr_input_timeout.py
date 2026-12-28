@@ -5,6 +5,7 @@ import threading
 import time
 import uuid
 from contextlib import asynccontextmanager
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -101,7 +102,15 @@ def test_idle_without_first_audio_closes_despite_continuous_server_output(tmp_pa
         assert row["status"] == "failed" and not row.get("latest_result")
 
 
-def test_silent_pcm_renews_lease_then_pause_expires_and_resume_uses_new_provider(tmp_path):
+def test_silent_pcm_renews_lease_then_pause_expires_and_resume_uses_new_provider(
+    tmp_path, monkeypatch
+):
+    # Advance the relay's clock with audio, so a slow SQLite write or a descheduled
+    # test client cannot simulate a pause. The event loop keeps its real clock.
+    now = time.monotonic()
+    monkeypatch.setattr(
+        "glean.simple_asr.time", SimpleNamespace(time=time.time, monotonic=lambda: now)
+    )
     app, store, runs = setup(tmp_path, idle=0.35)
     with TestClient(app) as client:
         item = new(client)
@@ -111,8 +120,10 @@ def test_silent_pcm_renews_lease_then_pause_expires_and_resume_uses_new_provider
             for _ in range(9):
                 ws.send_bytes(bytes(4800))
                 assert until(ws, "result")["is_final"] is False
+                now += 0.08
                 time.sleep(0.08)
                 assert not runs[0].closed.is_set()
+            now += 0.35
             assert until(ws, "error")["code"] == "asr_audio_idle_timeout"
             closed(ws)
         assert runs[0].closed.wait(1)
@@ -130,6 +141,45 @@ def test_silent_pcm_renews_lease_then_pause_expires_and_resume_uses_new_provider
             ws.send_json({"type": "cancel"})
             assert until(ws, "cancelled")
         assert runs[1].closed.wait(1)
+
+
+def test_late_final_cannot_overtake_a_pending_timeout_write(tmp_path, monkeypatch):
+    app, store, runs = setup(tmp_path, idle=3, final=0.15)
+    writing_failure = threading.Event()
+    stop = store.stop
+
+    def delayed_stop(rid, status, error=None, segment_id=None):
+        if error and error["code"] == "asr_final_timeout":
+            writing_failure.set()
+            # Keep SQLite open to writes until the relay has stopped accepting results.
+            runs[0].closed.wait(3)
+        return stop(rid, status, error, segment_id)
+
+    monkeypatch.setattr(store, "stop", delayed_stop)
+    with TestClient(app) as client:
+        item = new(client)
+        with client.websocket_connect(item["stream_url"]) as ws:
+            assert ws.receive_json()["type"] == "open"
+            ws.send_bytes(bytes(4800))
+            assert not until(ws, "result")["is_final"]
+            ws.send_json({"type": "finish"})
+            assert writing_failure.wait(3)
+            client.portal.call(
+                runs[0].events.put,
+                {
+                    "type": "final",
+                    "raw_result": {"text": "迟到的结果", "utterances": []},
+                    "request_id": "offline",
+                    "logid": None,
+                },
+            )
+            while (event := ws.receive_json())["type"] == "waiting":
+                pass
+            assert event["type"] == "error" and event["code"] == "asr_final_timeout"
+            closed(ws)
+        row = store.get(item["recording_id"])
+        assert row["status"] == "failed"
+        assert not row["latest_result"]["is_final"]
 
 
 def test_finish_has_independent_deadline_repeated_finish_cannot_extend_it(tmp_path):
