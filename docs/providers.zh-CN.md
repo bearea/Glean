@@ -4,7 +4,7 @@
 
 打开 **设置 → 模型与服务**。桌面端从侧栏底部的账户菜单进入，手机端从资料库的设置按钮进入。
 
-![首次安装的五项服务和生成语言设置](https://bearea.github.io/Glean/providers-zh.png)
+<img src="https://bearea.github.io/Glean/providers-zh.png" width="1440" height="864" alt="首次安装的五项服务和生成语言设置">
 
 ## 按需求选择
 

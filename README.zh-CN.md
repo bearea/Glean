@@ -31,7 +31,7 @@
 
 周日，Maya 答应再测一次离线保存。结果怎么样？打开周日的回响，展开 **后来的消息**，就能在原计划旁看到周一的测试记录。点开原文可以确认，恢复联网后，20 条笔记全部同步成功。
 
-[![周日的计划和周一的验证结果](https://bearea.github.io/Glean/daily-echo-zh.png)](https://bearea.github.io/Glean/?tour=echo&lang=zh)
+<a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=zh"><img src="https://bearea.github.io/Glean/daily-echo-zh.png" width="1440" height="864" alt="周日的计划和周一的验证结果"></a>
 
 **[观看实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh)** · [回响设置](docs/providers.zh-CN.md#每日回响)
 
@@ -41,7 +41,7 @@
 
 用手机浏览器通过 [HTTPS](docs/operations.zh-CN.md#https) 打开拾臻。点右下角的麦克风录音，搜到原话后点时间戳回听。想知道前几天的计划有没有进展，点右上角的 **回响**。
 
-[![手机上的录音、回听和每日回响](https://bearea.github.io/Glean/mobile-overview-zh.png)](https://bearea.github.io/Glean/?tour=echo&lang=zh&view=phone)
+<a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=zh&amp;view=phone"><img src="https://bearea.github.io/Glean/mobile-overview-zh.png" width="1872" height="1342" alt="手机上的录音、回听和每日回响"></a>
 
 **[竖屏实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh&view=phone)** · [查看大图](https://bearea.github.io/Glean/mobile-overview-zh.png)
 

@@ -31,7 +31,7 @@ Why did the beta move to Tuesday? Search for **offline** in the [sample recordin
 
 On Sunday, Maya agreed to test offline saving. Did it work? Expand **Later updates** in Sunday’s review. Monday’s test log shows that all 20 notes synced when the connection returned.
 
-[![Sunday’s plan and Monday’s test result](https://bearea.github.io/Glean/daily-echo-en.png)](https://bearea.github.io/Glean/?tour=echo&lang=en)
+<a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=en"><img src="https://bearea.github.io/Glean/daily-echo-en.png" width="1440" height="864" alt="Sunday’s plan and Monday’s test result"></a>
 
 **[Watch · 36s](https://bearea.github.io/Glean/?tour=echo&lang=en)** · [Echo settings](docs/providers.md#daily-echo)
 
@@ -41,7 +41,7 @@ Open **Daily Echo** in the sidebar to read existing reviews and check their sour
 
 Open Glean in your phone’s browser over [HTTPS](docs/operations.md#https). Tap the microphone to record, a timestamp to replay a line, or **Echo** at the top right to check what happened next.
 
-[![Record, replay and review on a phone](https://bearea.github.io/Glean/mobile-overview-en.png)](https://bearea.github.io/Glean/?tour=echo&lang=en&view=phone)
+<a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=en&amp;view=phone"><img src="https://bearea.github.io/Glean/mobile-overview-en.png" width="1872" height="1342" alt="Record, replay and review on a phone"></a>
 
 **[Phone video · 36s](https://bearea.github.io/Glean/?tour=echo&lang=en&view=phone)** · [Full size](https://bearea.github.io/Glean/mobile-overview-en.png)
 
