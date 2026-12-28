@@ -29,6 +29,13 @@ jobs:
           gh release download v0.1.2 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/tours" \
             --pattern 'Glean-*.mp4' --pattern 'Glean-tour-*.vtt' --pattern 'Glean-daily-echo-*.vtt'
           node scripts/build-showcase.mjs --tours "$RUNNER_TEMP/tours"
+      - name: Include the public IndexNow verification file for this site
+        if: vars.PAGES_INDEXNOW_KEY != ''
+        env:
+          KEY: ${{ vars.PAGES_INDEXNOW_KEY }}
+        run: |
+          [[ "$KEY" =~ ^[a-zA-Z0-9-]{8,128}$ ]] || exit 1
+          printf '%s' "$KEY" > "site-build/$KEY.txt"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site-build

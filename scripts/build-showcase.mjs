@@ -151,6 +151,7 @@ execFileSync('ffmpeg', [
 ]);
 const storyTemplate = await readFile(new URL('showcase/story.html', root), 'utf8');
 const storyFiles = ['daily-echo.html', 'daily-echo-zh.html'];
+const published = '2026-12-28T12:36:58+08:00';
 for (const [index, file] of storyFiles.entries()) {
   const zh = index === 1;
   const lang = zh ? 'zh' : 'en';
@@ -163,6 +164,9 @@ for (const [index, file] of storyFiles.entries()) {
   const fields = {
     article,
     title,
+    published,
+    image: `${base}echo-share-${lang}.png`,
+    locale: zh ? 'zh_CN' : 'en_US',
     base,
     lang,
     url: base + file,
@@ -177,6 +181,17 @@ for (const [index, file] of storyFiles.entries()) {
       ? '周日说好再测一次，周一有了结果。看看 Glean 如何把原话和测试记录放在一起。'
       : 'A Sunday voice note and a Monday test log. How Glean keeps a decision, its outcome and the original recording together.',
   };
+  fields.schema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    description: fields.summary,
+    mainEntityOfPage: fields.url,
+    image: fields.image,
+    inLanguage: fields.language,
+    datePublished: published,
+    author: { '@type': 'Person', name: 'bearea', url: 'https://github.com/bearea' },
+  }).replaceAll('<', '\\u003c');
   const page = storyTemplate.replace(/{{(\w+)}}/g, (_, key) => {
     assert(fields[key], key);
     return fields[key];
