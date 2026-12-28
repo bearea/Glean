@@ -633,6 +633,7 @@ html:has(#cinema[open]) {
   gap: 12px;
   padding: 6px 10px 6px 20px;
 }
+#movie-layout:not([hidden]),
 #movie-lang,
 #movie-close,
 .movie-links a {
@@ -642,9 +643,12 @@ html:has(#cinema[open]) {
   font-size: 15px;
   font-weight: 560;
 }
+#movie-title {
+  margin-right: auto;
+}
+#movie-layout:not([hidden]),
 #movie-lang {
   color: var(--blue);
-  margin-left: auto;
   white-space: nowrap;
 }
 #movie-close {
@@ -731,6 +735,7 @@ html:has(#cinema[open]) {
     gap: 6px;
   }
   .movie-header h2,
+  #movie-layout:not([hidden]),
   #movie-lang {
     font-size: 14px;
   }
@@ -745,18 +750,67 @@ html:has(#cinema[open]) {
 }
 #movie-line {
   display: none;
+  align-items: center;
+  min-height: 5.4em;
+  padding: 9px 14px;
+  background: #102138;
+  color: #f8fbff;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 16px;
+  line-height: 1.4;
 }
 @media (max-width: 760px) {
   #movie-line:not([hidden]) {
     display: grid;
-    align-items: center;
-    min-height: 5.4em;
-    padding: 9px 14px;
-    background: #102138;
-    color: #f8fbff;
-    text-align: center;
-    text-wrap: balance;
-    font-size: 16px;
-    line-height: 1.4;
+  }
+}
+
+#cinema.phone {
+  /* Reserve room for the dialog header, timed text and download links. */
+  --phone-width: max(154px, (96dvh - 246px) * 414 / 740);
+  width: clamp(320px, var(--phone-width) + 2px, 510px);
+}
+#cinema.phone #movie:not(:fullscreen) {
+  aspect-ratio: 1 / 2;
+  max-height: max(260px, 96dvh - 170px);
+}
+/* The portrait film has a 414 × 740 app view above a caption strip.
+   Replace only that strip with readable text below the native controls. */
+#cinema.phone:has(#movie-line:not([hidden])) #movie:not(:fullscreen) {
+  width: min(100%, var(--phone-width));
+  margin: auto;
+  max-height: none;
+  aspect-ratio: 414 / 740;
+  object-fit: cover;
+  object-position: top;
+}
+#cinema.phone #movie-line:not([hidden]) {
+  display: grid;
+  min-height: 78px;
+  padding: 6px 13px;
+  line-height: 1.35;
+}
+#cinema.phone .movie-header {
+  padding-inline: 14px 4px;
+  gap: 10px;
+}
+#cinema.phone .movie-header h2 {
+  font-size: 17px;
+}
+#cinema.phone .movie-info {
+  padding: 10px 14px 4px;
+}
+#cinema.phone .movie-info p,
+#cinema.phone .movie-links a,
+#cinema.phone .movie-header button {
+  font-size: 13px;
+}
+#cinema.phone .movie-links {
+  gap: 10px;
+}
+@media (max-width: 365px) {
+  #cinema.phone .movie-header h2 {
+    font-size: 15px;
   }
 }

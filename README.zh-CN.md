@@ -32,9 +32,9 @@
 
 [![周日的每日回响同时显示延期决定、原文来源和周一的跟进结果](docs/assets/daily-echo-zh.png)](https://bearea.github.io/Glean/?tour=echo&lang=zh)
 
-**[观看每日回响实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh)** · [英文版](https://bearea.github.io/Glean/?tour=echo&lang=en) · [下载视频与字幕](https://github.com/bearea/Glean/releases/tag/v0.1.2)
+**[观看每日回响实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh)** · [手机竖屏版](https://bearea.github.io/Glean/?tour=echo&lang=zh&view=phone) · [英文版](https://bearea.github.io/Glean/?tour=echo&lang=en) · [下载视频与字幕](https://github.com/bearea/Glean/releases/tag/v0.1.2)
 
-两段视频都在拾臻中实录，使用虚构资料、英文合成语音和中文字幕。每日回响演示使用预设的模型回复。在线搜索示例在浏览器中运行。
+视频均在拾臻中实录，使用虚构资料、英文合成语音和中文字幕。每日回响演示使用预设的模型回复。在线搜索示例在浏览器中运行。
 
 桌面端在侧栏点 **每日回响**，手机端点右上角的 **回响**。不配置密钥也能查看已有回响、核对原文。要生成新回响，点 **配置文本模型**，保存后点 **整理昨天**。自动整理和跨日跟进默认关闭，可以分别开启。[设置模型、资料范围和时间](docs/providers.zh-CN.md#每日回响)。
 
@@ -79,7 +79,19 @@ docker compose up -d --build --wait
 | 每日回响 | 查看历史回响、核对来源、跳转到关联日期 | 单次整理昨天的资料、定时整理、跟进先前的计划 |
 | 区分说话人 | 对已有说话人标签的文稿手动改名 | 经本人同意录入声纹，在豆包文件转写时匹配姓名 |
 
-[桌面端](docs/assets/desktop-zh.png) · [手机端](docs/assets/mobile-zh.png) · [模型设置](docs/assets/providers-zh.png)
+[桌面端](docs/assets/desktop-zh.png) · [模型设置](docs/assets/providers-zh.png)
+
+### 在手机上用拾臻
+
+用手机浏览器通过 [HTTPS](docs/operations.zh-CN.md#https) 打开拾臻。点右下角的麦克风录音，搜到原话后点时间戳回听。想知道前几天的计划有没有进展，点右上角的 **回响**。
+
+<p align="center">
+  <a href="docs/assets/mobile-library-zh.png"><img src="docs/assets/mobile-library-zh.png" width="30%" alt="手机资料库，右下角是录音键，右上角是回响入口"></a>
+  <a href="docs/assets/mobile-zh.png"><img src="docs/assets/mobile-zh.png" width="30%" alt="深色模式下搜索断网，回听 00:06 的原声"></a>
+  <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=zh&amp;view=phone"><img src="docs/assets/mobile-echo-zh.png" width="30%" alt="手机上的每日回响，展开周日的计划，查看周一的验证结果"></a>
+</p>
+
+**[观看每日回响手机竖屏实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh&view=phone)**
 
 ## 选择自己的模型服务
 

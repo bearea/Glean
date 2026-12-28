@@ -239,6 +239,8 @@ async function showcase(locale, mobile) {
     'release.mp3',
     'daily-echo-en.png',
     'daily-echo-zh.png',
+    'mobile-echo-en.png',
+    'mobile-echo-zh.png',
     'desktop-en.png',
     'desktop-zh.png',
   ];
@@ -246,7 +248,7 @@ async function showcase(locale, mobile) {
   // Emulate a GitHub project subdirectory on a static server without range support.
   await page.route(origin + '/Glean/**', (route) => {
     const path = new URL(route.request().url()).pathname.slice('/Glean/'.length) || 'index.html';
-    if (/^Glean-(tour|daily-echo)-(en|zh-CN)\.mp4$/.test(path)) {
+    if (/^Glean-(tour|daily-echo|daily-echo-mobile)-(en|zh-CN)\.mp4$/.test(path)) {
       requested.push(path);
       return route.fulfill({ contentType: 'video/webm', body: syntheticVideo });
     }
@@ -288,16 +290,31 @@ async function showcase(locale, mobile) {
   const video = page.locator('#movie');
   await page.locator('#movie-play').click();
   await mediaAt(video, 0.05, 5);
-  assert.deepEqual(requested, ['Glean-daily-echo-' + suffix + '.mp4']);
+  const echoMovie = (phone) => 'Glean-daily-echo-' + (phone ? 'mobile-' : '') + suffix + '.mp4';
+  assert.deepEqual(requested, [echoMovie(mobile)]);
+  const caption = page.locator('#movie-line');
   await page.waitForFunction(() =>
     document.querySelector('#movie-line').textContent.endsWith('.vtt'),
   );
-  assert.equal(await page.locator('#movie-line').isVisible(), mobile);
+  assert.equal(await caption.isVisible(), mobile);
+  await page.locator('#movie-layout').click();
+  await mediaAt(video, 0.05, 6);
+  assert.equal(requested.at(-1), echoMovie(!mobile));
+  await page.waitForFunction(() =>
+    document.querySelector('#movie-line').textContent.endsWith('.vtt'),
+  );
+  // The phone version always puts the captions below the browser controls.
+  assert(await caption.isVisible());
+  const captionBox = await caption.boundingBox();
+  const movieBox = await video.boundingBox();
+  assert(captionBox.y >= movieBox.y + movieBox.height - 1);
+  assert.equal(new URL(page.url()).searchParams.get('view'), mobile ? 'desktop' : 'phone');
   assert.equal(
     await page.locator('#movie-captions').getAttribute('href'),
     'Glean-daily-echo-' + suffix + '.vtt',
   );
   await page.locator('#movie-next').click();
+  assert(await page.locator('#movie-layout').isHidden());
   await mediaAt(video, 0.05, 5);
   assert.equal(requested.at(-1), 'Glean-tour-' + suffix + '.mp4');
   await page.locator('#movie-lang').click();

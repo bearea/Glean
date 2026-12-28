@@ -19,6 +19,8 @@ const copy = {
     next: 'Next · ',
     close: 'Close video',
     playVideo: 'Play video',
+    watchPhone: 'Phone',
+    watchDesktop: 'Desktop',
     subtitles: 'Subtitles',
     audio: 'Audio',
     captions: 'Captions',
@@ -56,6 +58,8 @@ const copy = {
     next: '接着看 · ',
     close: '关闭视频',
     playVideo: '播放视频',
+    watchPhone: '看手机版',
+    watchDesktop: '看桌面版',
     subtitles: '字幕',
     audio: '下载音频',
     captions: '双语字幕',
@@ -303,8 +307,8 @@ query.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.isComposing && filtered.length) playClip(filtered[0]);
 });
 // Only the two built-in films are addressable. Deep links wait for a play gesture.
-function tourURL(id) {
-  return '?tour=' + id + '&lang=' + lang;
+function tourURL(id, view = '') {
+  return '?tour=' + id + '&lang=' + lang + (id === 'echo' && view ? '&view=' + view : '');
 }
 let movieRequest;
 function unloadMovie() {
@@ -320,13 +324,21 @@ function unloadMovie() {
   movie.load();
 }
 
-async function showTour(id, playNow = false, position = 0) {
+async function showTour(id, playNow = false, position = 0, view = '') {
   if (id !== 'recording' && id !== 'echo') return;
   stop();
   const echo = id === 'echo';
   const next = echo ? 'recording' : 'echo';
   const name = (echo ? 'Glean-daily-echo-' : 'Glean-tour-') + (lang === 'zh' ? 'zh-CN' : 'en');
-  history.replaceState(null, '', tourURL(id));
+  const phone =
+    echo &&
+    (view === 'phone' ||
+      (view !== 'desktop' && matchMedia('(max-width: 760px) and (orientation: portrait)').matches));
+  const videoFile = phone ? name.replace('echo-', 'echo-mobile-') : name;
+  cinema.classList.toggle('phone', phone);
+  byId('movie-layout').hidden = !echo;
+  byId('movie-layout').textContent = phone ? c.watchDesktop : c.watchPhone;
+  history.replaceState(null, '', tourURL(id, phone ? 'phone' : 'desktop'));
   locationURL.search = location.search;
   byId('movie-title').textContent = c[id];
   document.title = 'Glean · ' + c[id];
@@ -334,20 +346,20 @@ async function showTour(id, playNow = false, position = 0) {
   byId('movie-error').hidden = true;
   byId('movie-next').textContent = c.next + c[next];
   byId('movie-next').href = tourURL(next);
-  byId('movie-download').href = name + '.mp4';
+  byId('movie-download').href = videoFile + '.mp4';
   byId('movie-captions').href = name + '.vtt';
   byId('movie-play').hidden = false;
   unloadMovie();
   byId('movie-line').hidden = false;
   byId('movie-line').textContent = echo ? c.whatNext : c.why;
-  movie.poster = (echo ? 'daily-echo-' : 'desktop-') + lang + '.png';
+  movie.poster = (phone ? 'mobile-echo-' : echo ? 'daily-echo-' : 'desktop-') + lang + '.png';
   if (!cinema.open) cinema.showModal();
   const controller = new AbortController();
   movieRequest = controller;
   byId('movie-play').disabled = true;
   try {
     // The films are small. A blob supports seeking even on hosts without range requests.
-    const response = await fetch(name + '.mp4', { signal: controller.signal });
+    const response = await fetch(videoFile + '.mp4', { signal: controller.signal });
     if (!response.ok) throw Error('Film unavailable');
     const file = await response.blob();
     if (controller.signal.aborted) return;
@@ -360,6 +372,14 @@ async function showTour(id, playNow = false, position = 0) {
     captions.kind = 'metadata';
     captions.srclang = lang === 'zh' ? 'zh-CN' : 'en';
     captions.src = name + '.vtt';
+    // Keep the embedded captions visible if the extra WebVTT file is unavailable.
+    const useEmbedded = () => {
+      if (!controller.signal.aborted) byId('movie-line').hidden = true;
+    };
+    captions.onerror = useEmbedded;
+    captions.onload = () => {
+      if (!captions.track.cues?.length) useEmbedded();
+    };
     movie.append(captions);
     captions.track.mode = 'hidden';
     captions.track.oncuechange = () => {
@@ -388,6 +408,7 @@ movie.addEventListener('error', () => {
   if (movie.getAttribute('src')) movieFailed();
 });
 function movieFailed() {
+  byId('movie-line').hidden = true;
   // Browsers without H.264 support can still offer both files.
   byId('movie-error').hidden = false;
   byId('movie-play').hidden = true;
@@ -404,8 +425,13 @@ cinema.addEventListener('click', (event) => {
 cinema.addEventListener('close', () => {
   unloadMovie();
   locationURL.searchParams.delete('tour');
+  locationURL.searchParams.delete('view');
   history.replaceState(null, '', locationURL);
   document.title = 'Glean · ' + c.first + (lang === 'zh' ? '' : ' ') + c.second;
+});
+byId('movie-layout').addEventListener('click', () => {
+  const target = cinema.classList.contains('phone') ? 'desktop' : 'phone';
+  showTour('echo', !movie.paused, movie.currentTime, target);
 });
 byId('movie-lang').addEventListener('click', switchLanguage);
 language.addEventListener('click', switchLanguage);
@@ -416,10 +442,16 @@ function switchLanguage() {
   locationURL.searchParams.set('lang', lang);
   history.replaceState(null, '', locationURL);
   localize();
-  if (cinema.open) showTour(locationURL.searchParams.get('tour'), !movie.paused, movie.currentTime);
+  if (cinema.open)
+    showTour(
+      locationURL.searchParams.get('tour'),
+      !movie.paused,
+      movie.currentTime,
+      locationURL.searchParams.get('view'),
+    );
 }
 localize();
-showTour(locationURL.searchParams.get('tour'));
+showTour(locationURL.searchParams.get('tour'), false, 0, locationURL.searchParams.get('view'));
 try {
   // A local blob stays seekable even on static servers without byte-range support.
   const [response, sound] = await Promise.all([fetch('sample.json'), fetch('release.mp3')]);

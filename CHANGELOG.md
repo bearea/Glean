@@ -6,6 +6,7 @@
 - Set up text generation directly from Echo. Review yesterday once with confirmation. Scheduling and cross-day follow-ups remain opt-in.
 - Refresh a day’s card when a background review finishes. Show the linked review once in the interface and describe the two-week follow-up window accurately.
 - Watch [search and replay](https://bearea.github.io/Glean/?tour=recording&lang=en) and [Daily Echo](https://bearea.github.io/Glean/?tour=echo&lang=en) in English or Simplified Chinese. Both films use fictional material and synthetic English audio.
+- Watch the [portrait walkthrough](https://bearea.github.io/Glean/?tour=echo&lang=en&view=phone) on a phone. Switch between phone and desktop views or change languages without losing your place.
 
 Back up your library before upgrading. Existing schedules and provider preferences are preserved.
 

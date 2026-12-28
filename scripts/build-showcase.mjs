@@ -77,7 +77,7 @@ await copyFile(captions, new URL('release.vtt', output));
 await copyFile(sound, new URL('release.mp3', output));
 await writeFile(new URL('sample.json', output), JSON.stringify({ cues, duration, peaks }));
 for (const lang of ['en', 'zh']) {
-  for (const poster of ['desktop', 'daily-echo']) {
+  for (const poster of ['desktop', 'daily-echo', 'mobile-echo']) {
     const name = poster + '-' + lang + '.png';
     await copyFile(new URL('docs/assets/' + name, root), new URL(name, output));
   }
@@ -96,9 +96,10 @@ if (option) {
         return [name, hash];
       }),
   );
-  for (const title of ['tour', 'daily-echo']) {
+  for (const title of ['tour', 'daily-echo', 'daily-echo-mobile']) {
     for (const language of ['en', 'zh-CN']) {
-      for (const extension of ['mp4', 'vtt']) {
+      // Both layouts share the narration and timing.
+      for (const extension of title === 'daily-echo-mobile' ? ['mp4'] : ['mp4', 'vtt']) {
         const name = `Glean-${title}-${language}.${extension}`;
         const data = await readFile(join(source, name));
         assert.equal(
