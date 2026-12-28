@@ -147,7 +147,9 @@ def capabilities(settings: Settings):
         "file_asr": settings.file_ready,
         "live_asr": settings.asr_provider == "doubao_cloud" and bool(settings.doubao_asr_api_key),
         "voiceprint": bool(settings.voiceprint_key and settings.public_origin),
+        # Generation availability is separate from authenticated history reads.
         "echo": settings.echo_enabled,
+        "echo_paused": not settings.echo_allowed,
     }
 
 

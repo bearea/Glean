@@ -456,7 +456,9 @@ def test_real_pipeline_synthetic_documents_old_new_atomic_follow_up(tmp_path):
     assert result["body"] == old_body and result["unread"]
     assert result["follow_ups"][0]["status"] == "done"
     assert "依据 2026-10-17 第 1 版回响" in result["follow_ups"][0]["text"]
-    assert result["follow_ups"][0]["basis"]["kind"] == "echo"
+    update = result["follow_ups"][0]
+    assert update["update_text"] == update["text"].split("（依据 ")[0]
+    assert update["basis"]["kind"] == "echo"
     assert result["follow_ups"][0]["evidence_refs"] == []
     assert service.detail("a", "2026-10-17")["follow_ups"][0]["origin_day"] == "2026-10-06"
     service.queue("a", "2026-10-17", {"request_id": "same-input"})

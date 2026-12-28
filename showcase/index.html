@@ -120,17 +120,78 @@
         >
       </section>
     </main>
+    <section class="tours" aria-labelledby="tour-heading">
+      <h2 id="tour-heading" data-copy="tours">Watch Glean in action</h2>
+      <div class="tour-list">
+        <a data-tour="recording" href="?tour=recording&amp;lang=en">
+          <span class="tour-icon"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9v6m5-10v14m5-17v20m5-16v12m4-9v6" /></svg
+          ></span>
+          <span
+            ><strong data-copy="recording">Search and replay</strong
+            ><span data-copy="why">Why did the launch move?</span></span
+          >
+          <span class="runtime"
+            ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z" /></svg>0:20</span
+          >
+        </a>
+        <a data-tour="echo" href="?tour=echo&amp;lang=en">
+          <span class="tour-icon"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="2" />
+              <path
+                d="M7.7 7.7a6 6 0 0 0 0 8.6m8.6-8.6a6 6 0 0 1 0 8.6M4.8 4.8a10 10 0 0 0 0 14.4m14.4-14.4a10 10 0 0 1 0 14.4"
+              /></svg
+          ></span>
+          <span
+            ><strong data-copy="echo">Daily Echo</strong
+            ><span data-copy="whatNext">Did Maya ever test the fix?</span></span
+          >
+          <span class="runtime"
+            ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z" /></svg>0:36</span
+          >
+        </a>
+      </div>
+    </section>
+    <dialog id="cinema" aria-labelledby="movie-title">
+      <div class="movie-header">
+        <h2 id="movie-title"></h2>
+        <button id="movie-lang" type="button"></button>
+        <button id="movie-close" type="button" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg>
+        </button>
+      </div>
+      <div class="movie-stage">
+        <video
+          id="movie"
+          preload="metadata"
+          playsinline
+          controls
+          aria-labelledby="movie-title"
+        ></video>
+        <button type="button" id="movie-play">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" /></svg>
+        </button>
+      </div>
+      <p id="movie-line" hidden></p>
+      <div class="movie-info">
+        <p id="movie-credit"></p>
+        <p id="movie-error" data-copy="movieError" role="alert" hidden>
+          Download the MP4 to play this video.
+        </p>
+        <div class="movie-links">
+          <a id="movie-next"></a>
+          <a id="movie-download" download>MP4</a>
+          <a id="movie-captions" download data-copy="subtitles">Subtitles</a>
+        </div>
+      </div>
+    </dialog>
     <footer>
       <p data-copy="scope">
         This sample runs in your browser. Glean stores your own notes on your server.
       </p>
       <div>
-        <a
-          id="video"
-          href="https://github.com/bearea/Glean/releases/download/v0.1.0/Glean-tour-en.mp4"
-          data-copy="video"
-          >Watch the app</a
-        >
         <a href="release.mp3" download data-copy="audio">Audio</a>
         <a href="release.vtt" download data-copy="captions">Captions</a>
         <a href="https://github.com/bearea/Glean">GitHub</a>

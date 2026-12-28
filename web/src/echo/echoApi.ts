@@ -56,7 +56,7 @@ export const echoApi = {
       },
       'PATCH',
       signal,
-    ),
+    ).then(normalizeSettings),
   tracking: (id: string, action: string, event_id: string, signal?: AbortSignal) =>
     write(
       '/api/echo/tracking/' + encodeURIComponent(id),
@@ -171,10 +171,43 @@ export function unreadDay(
   if (day.unread !== undefined) return day.unread;
   return !!day.has_update || (day.current_revision || 0) > day.read_revision;
 }
+// Refresh the card in place when a detail poll completes. Never copy the report or
+// evidence into the list, or revive a title hidden by a later source change.
+export function updateEchoCard(card: EchoDay, detail: EchoDay): EchoDay {
+  if (
+    card.id !== detail.id ||
+    (card.current_revision ?? 0) > (detail.current_revision ?? 0) ||
+    (card.change_seq ?? 0) > (detail.change_seq ?? 0) ||
+    Number(card.updated_at || 0) > Number(detail.updated_at || 0)
+  )
+    return card;
+  const revision = Math.max(card.read_revision, detail.read_revision);
+  const change = Math.max(card.read_change_seq ?? 0, detail.read_change_seq ?? 0);
+  return {
+    ...card,
+    state: detail.state,
+    headline: detail.body?.headline ?? detail.headline,
+    current_revision: detail.current_revision,
+    read_revision: revision,
+    read_change_seq: change,
+    change_seq: detail.change_seq,
+    unread: (detail.current_revision ?? 0) > revision || (detail.change_seq ?? 0) > change,
+    updated_at: detail.updated_at,
+    has_update: detail.has_update,
+    has_follow_up: detail.has_follow_up,
+    dirty_at: detail.dirty_at,
+    next_action: detail.next_action,
+    coverage: detail.coverage,
+    job: detail.job,
+  };
+}
+
 export function echoPollDelay(day: EchoDay | null) {
   if (!day) return null;
   if (
-    (day.job && ['queued', 'leased', 'running', 'retry_wait'].includes(day.job.state)) ||
+    [day.job, day.tracking_job].some(
+      (job) => job && ['queued', 'leased', 'running', 'retry_wait'].includes(job.state),
+    ) ||
     ['queued', 'running'].includes(day.state)
   )
     return 5000;

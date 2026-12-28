@@ -1,4 +1,5 @@
 import { t as tr } from '../i18n';
+import { installation, loadInstallation } from '../installation';
 import { useEffect, useRef, useState } from 'react';
 import StableSlot from '../StableSlot';
 import { ApiError } from '../api';
@@ -19,6 +20,7 @@ export default function EchoPage({
   date,
   navigate,
   openSettings,
+  setupText,
   onRecording,
   onError,
   visible,
@@ -27,6 +29,7 @@ export default function EchoPage({
   date: string;
   navigate: (date: string) => void;
   openSettings: () => void;
+  setupText: () => void;
   onRecording: (id: string, version?: number) => void | Promise<void>;
   onError: (e: unknown) => void;
   visible: boolean;
@@ -106,7 +109,7 @@ export default function EchoPage({
     };
   }, [visible, day?.id, day?.current_revision, day?.change_seq, !!day?.body]);
   async function generate(yesterday = false) {
-    if (pending) return;
+    if (pending || !installation.echo) return;
     const signal = actionAbort.current.signal;
     const key = yesterday ? 'yesterday' : day?.id + ':' + day?.current_revision;
     if (!actionId.current || actionId.current.key !== key)
@@ -138,7 +141,12 @@ export default function EchoPage({
       actionId.current = null;
     } catch (e) {
       if (!signal.aborted) {
-        setActionError(e instanceof Error ? e.message : tr('整理未提交'));
+        if (e instanceof ApiError && e.code === 'echo_disabled') {
+          await loadInstallation().catch(() => {});
+          if (signal.aborted) return;
+          window.dispatchEvent(new Event('glean:providers'));
+          setActionError(tr('回响生成已暂停，请检查文本模型与服务器设置。'));
+        } else setActionError(e instanceof Error ? e.message : tr('整理未提交'));
         onError(e);
         if (e instanceof ApiError && e.status === 409) {
           refresh();
@@ -157,6 +165,7 @@ export default function EchoPage({
         date={date}
         navigate={navigate}
         openSettings={openSettings}
+        setupText={setupText}
         pending={pending}
         actionError={actionError}
         generate={generate}

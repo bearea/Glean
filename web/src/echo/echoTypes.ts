@@ -41,6 +41,7 @@ export type EchoFollowUp = {
   new_revision: number;
   status: string;
   text: string;
+  update_text?: string;
   original_text: string;
   evidence_refs: string[];
   created_at: number;
@@ -68,6 +69,7 @@ export type EchoDay = {
     progress?: { sources_processed?: number; sources_total?: number; chunks_processed?: number };
     error?: { message?: string };
   } | null;
+  tracking_job?: { state: string } | null;
   body: { headline: string; overview: string; items: EchoItem[] } | null;
   updated_at?: string | number;
   next_action?: string;

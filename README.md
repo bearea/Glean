@@ -6,7 +6,8 @@
 <p align="center"><strong>Find a line. Hear the moment.</strong></p>
 <p align="center">
   <a href="https://bearea.github.io/Glean/">Try the recording</a> ·
-  <a href="https://github.com/bearea/Glean/releases/download/v0.1.0/Glean-tour-en.mp4">Watch the 20-second tour</a> ·
+  <a href="https://bearea.github.io/Glean/?tour=recording&amp;lang=en">Search and replay · 0:20</a> ·
+  <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=en">Daily Echo · 0:36</a> ·
   <a href="#quick-start">Self-host</a> ·
   <a href="README.zh-CN.md">简体中文</a>
 </p>
@@ -15,7 +16,7 @@
   <a href="LICENSE">Apache-2.0</a>
 </p>
 
-Glean is a self-hosted voice notebook. Record a thought, collect interview transcripts and keep the original audio next to your notes. Search for a phrase and play just the passage that matches. You can start without an API key.
+Glean is a self-hosted voice notebook. Record a thought, collect interview transcripts and keep the original audio next to your notes. Search for a phrase and play the exact passage. Daily Echo connects decisions to later updates and shows the source behind each one. Recording, search and playback work without an API key.
 
 [![Glean loads a sample, searches for offline, plays the matching passage and opens its source](docs/assets/search-en.gif)](https://bearea.github.io/Glean/)
 
@@ -23,7 +24,19 @@ Glean is a self-hosted voice notebook. Record a thought, collect interview trans
 
 You remember the new launch date. You need the reason. In the [interactive sample](https://bearea.github.io/Glean/), search **offline** and press **00:06**. You'll hear the four seconds that explain the delay. Search **Maya** to check who took the next action.
 
-The sample uses a fictional update and a synthetic voice. It runs in your browser. The [MP3](web/public/examples/release.mp3) and [bilingual captions](web/public/examples/release.vtt) are also included for your own installation.
+[Watch search and replay · 20 seconds](https://bearea.github.io/Glean/?tour=recording&lang=en) · [Sample MP3](web/public/examples/release.mp3) · [Bilingual captions](web/public/examples/release.vtt)
+
+### Daily Echo · Did Maya test the fix?
+
+On Sunday, Maya agreed to test offline saving. On Monday, she wrote down what happened. Open Sunday’s review and expand **Later updates**. The plan is still there, alongside a link to Monday’s test log. All 20 notes synced.
+
+[![Sunday’s Daily Echo shows the launch decision, its sources and Monday’s follow-up](docs/assets/daily-echo-en.png)](https://bearea.github.io/Glean/?tour=echo&lang=en)
+
+**[Watch Daily Echo · 36 seconds](https://bearea.github.io/Glean/?tour=echo&lang=en)** · [中文演示](https://bearea.github.io/Glean/?tour=echo&lang=zh) · [Download the films and subtitles](https://github.com/bearea/Glean/releases/tag/v0.1.2)
+
+Both films show Glean with fictional material and synthetic English audio. The Daily Echo walkthrough uses scripted model responses. The interactive sample runs in your browser.
+
+Open **Daily Echo** in the sidebar or **Echo** on your phone. Read existing reviews and check their sources without a key. To generate one, choose **Set up text generation** and then **Review yesterday**. Scheduling and cross-day follow-ups are separate, opt-in settings. [Choose sources, a model and a schedule](docs/providers.md#daily-echo).
 
 ## Quick start
 
@@ -62,7 +75,8 @@ It installs locked dependencies, builds the web client and starts a single serve
 | Record | Capture, pause, resume, recover unsynced audio on the same device and replay | Stream speech to Doubao for live text |
 | Import | Store audio, attach timed captions or add text, Markdown, HTML, DOCX and illustrated archives | Transcribe files via an OpenAI-compatible endpoint or Doubao. Use a vision model for images |
 | Find the source | Search words and phrases, open cited versions and replay timed passages | Ask questions across selected notes and inspect the sources in the answer |
-| Review | Read verbatim excerpts and organize notes into folders | Generate minutes, decisions, action items, mind maps and daily Echo reports |
+| Review | Read verbatim excerpts and organize notes into folders | Generate minutes, decisions, action items and mind maps |
+| Daily Echo | Reopen reviews, check evidence and follow links between days | Review yesterday on demand, schedule a daily review or track what happened to an earlier plan |
 | Identify speakers | Edit speaker labels when a transcript contains them | Opt in to voice enrollment for matching during Doubao file transcription |
 
 [Desktop screenshot](docs/assets/desktop-en.png) · [Mobile screenshot](docs/assets/mobile-en.png) · [Provider settings](docs/assets/providers-en.png)

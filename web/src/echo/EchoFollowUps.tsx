@@ -27,19 +27,15 @@ export default function EchoFollowUps({ events, dayId, navigate, setReference, a
         </span>
         <h3>{tr('后来的消息')}</h3>
         <span className="echo-follow-count">
-          {events.length} {tr('条跟进')}
+          {events.length === 1 ? tr('1 条跟进') : tr('{0} 条跟进', events.length)}
         </span>
       </div>
       <div className="echo-follow-stack">
         {events.map((event) => {
           const done = event.status === 'done',
             label = done ? tr('已完成') : event.status === 'reopened' ? tr('有变化') : tr('有进展');
-          const note = tr('依据 {0} 第 {1} 版回响', event.new_day, event.new_revision),
-            suffix = `（${note}）`;
-          const text =
-            event.basis && event.text.endsWith(suffix)
-              ? event.text.slice(0, -suffix.length)
-              : event.text;
+          const note = tr('依据 {0} 第 {1} 版回响', event.new_day, event.new_revision);
+          const text = event.update_text ?? event.text;
           return (
             <details
               className={'echo-follow-event' + (done ? ' echo-follow-done' : '')}
@@ -65,9 +61,7 @@ export default function EchoFollowUps({ events, dayId, navigate, setReference, a
               </summary>
               <div className="echo-follow-expanded">
                 <div className="echo-follow-original">
-                  <span>
-                    {tr('原待办 ·')} {event.origin_day} {tr('的回响')}
-                  </span>
+                  <span>{tr('原待办 · {0} 的回响', event.origin_day)}</span>
                   <p>{event.original_text}</p>
                 </div>
                 <div className="echo-follow-update">
@@ -102,8 +96,7 @@ export default function EchoFollowUps({ events, dayId, navigate, setReference, a
                       navigate(event.new_day === dayId ? event.origin_day : event.new_day)
                     }
                   >
-                    {tr('查看')}
-                    {event.new_day === dayId ? tr('原回响') : tr('依据回响')}
+                    {event.new_day === dayId ? tr('查看原回响') : tr('查看依据回响')}
                     <ChevronRight size={14} />
                   </button>
                 </footer>

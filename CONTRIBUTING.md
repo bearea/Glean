@@ -56,6 +56,8 @@ npm run browser -- --disposable-origin http://127.0.0.1:18787
 
 For the standalone viewer, use `python3 -m http.server 8080 --bind 127.0.0.1 --directory site-build`. The [sample publishing workflow](.github/workflows/pages.yml) is manual. It uploads only that build directory.
 
+The browser tests use a generated WebM clip so they can run offline without a particular MP4 decoder. For real video playback, download the eight MP4 and WebVTT files from the [0.1.2 release](https://github.com/bearea/Glean/releases/tag/v0.1.2) to a separate directory. Use `node scripts/build-showcase.mjs --tours /path/to/tours`. Only the expected files matching [the published hashes](showcase/tours.sha256) are copied. Without the films, a fresh build supports the interactive recording and offers release download links in the player.
+
 CI also builds the Docker image, runs [a separate smoke test](scripts/smoke.py) against an empty instance, restarts the server and validates a backup in a fresh volume. Use CI or a fresh Compose project for these checks. Never point installation tests at a personal library.
 
 ## Translation and design

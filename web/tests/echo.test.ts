@@ -7,6 +7,7 @@ import {
   echoPollDelay,
   normalizeSettings,
   unreadDay,
+  updateEchoCard,
 } from '../src/echo/echoApi';
 import type { EchoDay, EchoSettings } from '../src/echo/echoTypes';
 const day = {
@@ -43,6 +44,24 @@ test('ready停止轮询，等待来源30秒，旧安全正文更新中5秒', () 
   assert.equal(echoPollDelay(day), null);
   assert.equal(echoPollDelay({ ...day, state: 'waiting_sources' }), 30000);
   assert.equal(echoPollDelay({ ...day, job: { state: 'leased' } }), 5000);
+  assert.equal(echoPollDelay({ ...day, tracking_job: { state: 'queued' } }), 5000);
+});
+test('a finished review updates its card without restoring stale sources or copying prose', () => {
+  const queued = { ...day, current_revision: null, state: 'queued', job: { state: 'queued' } };
+  const ready = {
+    ...day,
+    body: { headline: 'Released', overview: 'Detail', items: [] },
+    updated_at: 10,
+  };
+  const card = updateEchoCard(queued, ready);
+  assert.equal(card.headline, 'Released');
+  assert.equal(card.body, null);
+  assert.equal(echoPollDelay(card), null);
+  assert.equal(card.current_revision, 2);
+  const newer = { ...day, state: 'revoked', updated_at: 11 };
+  assert.equal(updateEchoCard(newer, ready), newer);
+  assert.equal(updateEchoCard(card, newer).headline, undefined);
+  assert.equal(updateEchoCard({ ...card, read_revision: 2 }, ready).unread, false);
 });
 test('普通读取全部GET，设置只写白名单，关闭状态单次生成不改设置', async () => {
   const previous = globalThis.fetch;
@@ -72,7 +91,8 @@ test('普通读取全部GET，设置只写白名单，关闭状态单次生成�
       enabled_from_day: null,
       scope: {},
     } as EchoSettings);
-    await echoApi.saveSettings(value, 'setting-1');
+    const saved = await echoApi.saveSettings(value, 'setting-1');
+    assert.deepEqual(saved.scope, value.scope);
     assert.deepEqual(Object.keys(calls.at(-1)!.body!).sort(), [
       'enabled',
       'expected_settings_version',

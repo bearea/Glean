@@ -2,7 +2,7 @@ import { t as tr } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useEchoCalendarIndex } from './useEchoCalendarIndex';
 import { ApiError } from '../api';
-import { echoApi, echoPollDelay } from './echoApi';
+import { echoApi, echoPollDelay, updateEchoCard } from './echoApi';
 import type { EchoDay, EchoSettings } from './echoTypes';
 export function useEcho(
   owner: string,
@@ -153,7 +153,9 @@ export function useEcho(
     echoApi
       .day(date, controller.signal)
       .then((value) => {
-        if (alive && generation === lifecycle.current && !isDeleted(value.id)) setDay(value);
+        if (!alive || generation !== lifecycle.current || isDeleted(value.id)) return;
+        setDay(value);
+        setItems((items) => items.map((card) => updateEchoCard(card, value)));
       })
       .catch((e) => {
         if (!alive || controller.signal.aborted || generation !== lifecycle.current) return;

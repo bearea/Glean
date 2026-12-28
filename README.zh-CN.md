@@ -6,7 +6,8 @@
 <p align="center"><strong>搜到那句话，回听那一刻。</strong></p>
 <p align="center">
   <a href="https://bearea.github.io/Glean/?lang=zh">在线试听</a> ·
-  <a href="https://github.com/bearea/Glean/releases/download/v0.1.0/Glean-tour-zh-CN.mp4">观看 20 秒实录</a> ·
+  <a href="https://bearea.github.io/Glean/?tour=recording&amp;lang=zh">搜索和回听 · 20 秒</a> ·
+  <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=zh">每日回响 · 36 秒</a> ·
   <a href="#快速开始">自己部署</a> ·
   <a href="README.md">English</a>
 </p>
@@ -15,7 +16,7 @@
   <a href="LICENSE">Apache-2.0</a>
 </p>
 
-拾臻是一款可以自己部署的语音笔记应用。随手记下一个想法，或是整理一场访谈，都能把录音和文字放在一起。以后记得几个词，就能找到当时的原话，点一下，只听相关的那几秒。首次使用无需 API Key。
+拾臻是一款可以自己部署的语音笔记应用。随手记下一个想法，或是整理一场访谈，都能把录音和文字放在一起。记得几个词，就能找到当时的原话，点一下回听相关的几秒。「每日回响」把后来的进展放回当初的计划旁，每条都能点开核对来源。录音、搜索和回听无需 API Key。
 
 [![在拾臻载入示例，搜索断网，播放对应片段并查看引用原文](docs/assets/search-zh.gif)](https://bearea.github.io/Glean/?lang=zh)
 
@@ -23,7 +24,19 @@
 
 你记得发布日期改到了周二，却忘了当时为什么改。打开[在线示例](https://bearea.github.io/Glean/?lang=zh)，搜索 **断网**，点 **00:06**，四秒钟就能听到延期的原因。再搜 **Maya**，核对谁负责验证修复。
 
-这条发布简报是虚构的，采用英文合成语音和双语字幕。在线示例在浏览器里运行。你也可以下载[示例录音](web/public/examples/release.mp3)和[双语字幕](web/public/examples/release.vtt)，在自己的实例中试用。
+[观看搜索和回听实录 · 20 秒](https://bearea.github.io/Glean/?tour=recording&lang=zh) · [示例录音](web/public/examples/release.mp3) · [双语字幕](web/public/examples/release.vtt)
+
+### 每日回响 · Maya 后来验证过修复吗？
+
+周日，Maya 说周一会测离线保存。打开周日的回响，展开 **后来的消息**，当时的计划还在，旁边多了周一的测试记录。点开原文就能确认，她离线保存了 20 条笔记，联网后全部同步成功。
+
+[![周日的每日回响同时显示延期决定、原文来源和周一的跟进结果](docs/assets/daily-echo-zh.png)](https://bearea.github.io/Glean/?tour=echo&lang=zh)
+
+**[观看每日回响实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh)** · [英文版](https://bearea.github.io/Glean/?tour=echo&lang=en) · [下载视频与字幕](https://github.com/bearea/Glean/releases/tag/v0.1.2)
+
+两段视频都在拾臻中实录，使用虚构资料、英文合成语音和中文字幕。每日回响演示使用预设的模型回复。在线搜索示例在浏览器中运行。
+
+桌面端在侧栏点 **每日回响**，手机端点右上角的 **回响**。不配置密钥也能查看已有回响、核对原文。要生成新回响，点 **配置文本模型**，保存后点 **整理昨天**。自动整理和跨日跟进默认关闭，可以分别开启。[设置模型、资料范围和时间](docs/providers.zh-CN.md#每日回响)。
 
 ## 快速开始
 
@@ -62,7 +75,8 @@ docker compose up -d --build --wait
 | 录音 | 录制、暂停、继续、回放，在同一设备恢复未同步的音频 | 用豆包实时转写和语音输入 |
 | 导入资料 | 音频、带时间轴的字幕、纯文本、Markdown、HTML、DOCX 和图文压缩包 | 用 OpenAI 兼容接口或豆包转写音频，也可接入视觉模型理解图片 |
 | 核对原文 | 按词检索、查看引用时的版本、回听带时间戳的片段 | 对选中的多份资料提问，沿着引用回查原文 |
-| 回顾 | 看原文摘录，用文件夹整理资料 | 生成纪要、决策、待办、思维导图和每日回响 |
+| 回顾 | 看原文摘录，用文件夹整理资料 | 生成纪要、决策、待办和思维导图 |
+| 每日回响 | 查看历史回响、核对来源、跳转到关联日期 | 单次整理昨天的资料、定时整理、跟进先前的计划 |
 | 区分说话人 | 对已有说话人标签的文稿手动改名 | 经本人同意录入声纹，在豆包文件转写时匹配姓名 |
 
 [桌面端](docs/assets/desktop-zh.png) · [手机端](docs/assets/mobile-zh.png) · [模型设置](docs/assets/providers-zh.png)

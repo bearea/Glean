@@ -230,6 +230,8 @@ function App() {
     | 'folders'
     | 'move'
     | 'echoSettings'
+    | 'echoOptions'
+    | 'echoProvider'
     | null
   >(null);
   const [hotwordsFromSettings, setHotwordsFromSettings] = useState(false);
@@ -269,21 +271,14 @@ function App() {
     libraryScroll.current = 0;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [user?.id || user?.user_id || user?.username, checking]);
-  const [echoOpen, setEchoOpen] = useState(
-    () => installation.echo && location.hash.startsWith('#echo'),
-  );
+  const [echoOpen, setEchoOpen] = useState(() => location.hash.startsWith('#echo'));
   const [echoDate, setEchoDate] = useState(() =>
     location.hash.startsWith('#echo/') ? location.hash.slice(6) : '',
   );
   const echoScroll = useRef(0),
     echoReturn = useRef(false);
   const globalOpen = !!chat?.global && !chatSuspended && !echoOpen;
-  const echoModel = useEcho(
-    installation.echo ? user?.id || user?.user_id || user?.username || '' : '',
-    !!user && installation.echo && echoOpen,
-    echoDate,
-    handleEchoError,
-  );
+  const echoModel = useEcho(historyOwner || '', !!user && echoOpen, echoDate, handleEchoError);
   function handleEchoError(e: unknown) {
     if (e instanceof ApiError && e.status === 401) handleError(e);
   }
@@ -996,7 +991,11 @@ function App() {
     return () => observer.disconnect();
   }, [mixedPreparation]);
   useEffect(() => {
-    if (sheet === 'echoSettings' || (!sheet && (!chat || chatSuspended || chat.global) && !editor))
+    if (
+      sheet === 'echoSettings' ||
+      sheet === 'echoOptions' ||
+      (!sheet && (!chat || chatSuspended || chat.global) && !editor)
+    )
       return;
     const previous = document.activeElement as HTMLElement | null,
       overflow = document.body.style.overflow;
@@ -1787,18 +1786,17 @@ function App() {
                 {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
               </button>
             </div>
-            {installation.echo && (
-              <button
-                aria-label={tr('回响')}
-                title={tr('回响')}
-                className={'nav ' + (echoOpen ? 'active' : '')}
-                onClick={() => openEcho()}
-              >
-                <Radio size={19} />
-                {tr('回响')}
-                {echoModel.unread > 0 && <i className="echo-dot echo-nav-dot" />}
-              </button>
-            )}
+            <button
+              aria-current={echoOpen ? 'page' : undefined}
+              title={tr('每日回响')}
+              aria-label={tr('每日回响')}
+              className={'nav ' + (echoOpen ? 'active' : '')}
+              onClick={() => openEcho()}
+            >
+              <Radio size={19} />
+              {tr('每日回响')}
+              {echoModel.unread > 0 && <i className="echo-dot echo-nav-dot" />}
+            </button>
             <button
               aria-label={tr('臻藏')}
               title={tr('臻藏')}
@@ -1963,22 +1961,27 @@ function App() {
                 </p>
               </div>
               <div className="mobile-header-actions">
-                {installation.echo && (
-                  <button
-                    className="icon echo-toggle"
-                    aria-label={
-                      echoOpen
-                        ? tr('切换臻藏')
-                        : echoModel.unread > 0
-                          ? tr('切换回响，有未读或补充')
-                          : tr('切换回响')
-                    }
-                    onClick={() => (echoOpen ? leaveEcho() : openEcho())}
-                  >
-                    {echoOpen ? <Library size={23} /> : <Radio size={23} />}
-                    {!echoOpen && echoModel.unread > 0 && <i className="echo-dot" />}
-                  </button>
-                )}
+                <button
+                  className="icon echo-toggle"
+                  title={echoOpen ? tr('切换臻藏') : tr('每日回响')}
+                  aria-label={
+                    echoOpen
+                      ? tr('切换臻藏')
+                      : echoModel.unread > 0
+                        ? tr('每日回响，有未读或补充')
+                        : tr('每日回响')
+                  }
+                  onClick={() => (echoOpen ? leaveEcho() : openEcho())}
+                >
+                  {echoOpen ? (
+                    <Library size={23} />
+                  ) : (
+                    <span className="echo-toggle-label">
+                      <Radio size={17} /> {tr('回响')}
+                    </span>
+                  )}
+                  {!echoOpen && echoModel.unread > 0 && <i className="echo-dot" />}
+                </button>
                 <button
                   className="icon profile-button"
                   aria-label={tr('设置')}
@@ -3343,7 +3346,7 @@ function App() {
                 </MobileSheet>
               </div>
             )}
-            {sheet === 'echoSettings' && (
+            {(sheet === 'echoSettings' || sheet === 'echoOptions') && (
               <EchoSettings
                 value={echoModel.settings}
                 saved={(value) => {
@@ -3354,13 +3357,14 @@ function App() {
                   echoModel.setDay(null);
                   echoModel.refresh();
                 }}
-                close={() => setSheet('settings')}
+                close={() => setSheet(sheet === 'echoSettings' ? 'settings' : null)}
                 onError={handleError}
               />
             )}{' '}
-            {(sheet === 'settings' || sheet === 'providers') && (
+            {(sheet === 'settings' || sheet === 'providers' || sheet === 'echoProvider') && (
               <SettingsSheet
-                showProviders={sheet === 'providers'}
+                showProviders={sheet !== 'settings'}
+                startWithText={sheet === 'echoProvider'}
                 echoEnabled={echoModel.settings?.enabled}
                 echoSettings={() => setSheet('echoSettings')}
                 onError={handleError}
@@ -3519,7 +3523,8 @@ function App() {
               date={echoDate}
               visible={echoOpen}
               navigate={echoNavigate}
-              openSettings={() => setSheet('settings')}
+              openSettings={() => setSheet('echoOptions')}
+              setupText={() => setSheet('echoProvider')}
               onError={handleEchoError}
               onRecording={async (id, version) => {
                 const scroll = window.scrollY,

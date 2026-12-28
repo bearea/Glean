@@ -19,32 +19,28 @@
 .echo-nav-dot {
   margin-left: auto;
 }
-.echo-toggle {
+.mobile-header-actions > .echo-toggle {
   position: relative;
+  width: auto;
+  padding: 0;
+}
+.echo-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--blue-light, color-mix(in srgb, var(--blue) 8%, transparent));
+  color: var(--blue);
+  border-radius: 18px;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .echo-toggle .echo-dot {
   position: absolute;
-  right: 7px;
-  top: 7px;
-}
-.echo-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  background: var(--unread-indicator, #dc9227);
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.echo-nav-dot {
-  margin-left: auto;
-}
-.echo-toggle {
-  position: relative;
-}
-.echo-toggle .echo-dot {
-  position: absolute;
-  right: 7px;
-  top: 7px;
+  right: 3px;
+  top: 6px;
 }
 .echo-dialog button {
   min-height: 44px;
@@ -276,8 +272,56 @@
 
 /* Formal API-backed presentation, matched to the reviewed daily-echo prototype. */
 .echo-heading {
-  display: block;
-  margin-bottom: 30px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.echo-review-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.echo-review-actions .button {
+  width: auto;
+  min-height: 42px;
+  padding: 0 15px;
+  gap: 7px;
+  font-size: 14px;
+}
+.echo-paused,
+.echo-settings-note.echo-requirement {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--secondary);
+  max-width: 40ch;
+}
+.echo-ios-switch:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+@media (max-width: 760px) {
+  .echo-review-actions {
+    width: 100%;
+  }
+  .echo-review-actions .button {
+    min-height: 44px;
+    padding: 8px 10px;
+    flex: 1 1 auto;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .echo-page.echo-detail-open .echo-heading {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .echo-review-actions .button svg {
+    display: none;
+  }
 }
 .echo-heading h1 {
   font-size: 30px;
@@ -534,6 +578,39 @@
   box-shadow: var(--no-decoration, 0 10px 40px #23406004);
   background: var(--surface);
   overflow: hidden;
+}
+.echo-intro {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px;
+  text-align: center;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.echo-intro-icon {
+  border-radius: 18px;
+  padding: 15px;
+  margin-bottom: 20px;
+  line-height: 0;
+  background: color-mix(in srgb, var(--blue) 8%, transparent);
+  color: var(--blue);
+}
+.echo-intro h2 {
+  margin: 10px 0 0;
+  height: auto;
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.echo-intro p {
+  margin: 12px 0 24px;
+  max-width: 385px;
+  font-size: 15px;
+  line-height: 1.8;
 }
 .echo-detail-top {
   height: 64px;
@@ -1037,6 +1114,14 @@
 }
 .echo-month > span {
   white-space: nowrap;
+}
+.echo-calendar-block {
+  container-type: inline-size;
+}
+@container (max-width: 340px) {
+  .echo-month > span {
+    display: none;
+  }
 }
 .echo-month {
   gap: 4px;

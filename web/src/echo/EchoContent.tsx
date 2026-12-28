@@ -1,4 +1,4 @@
-import { libraryZone } from '../libraryTime';
+import { installation } from '../installation';
 import { t as tr, locale as uiLocale } from '../i18n';
 import {
   ChevronLeft,
@@ -9,10 +9,13 @@ import {
   Clock,
   Sparkles,
   Sprout,
+  Radio,
   ArrowUpRight,
   ArrowUp,
   ListChecks,
   CheckCheck,
+  Settings2,
+  KeyRound,
   Trash2,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +27,7 @@ import PullToRefresh from '../PullToRefresh';
 import EchoCalendar from './EchoCalendar';
 import EchoFollowUps from './EchoFollowUps';
 import { useEchoReadSelection } from './useEchoReadSelection';
-import { libraryDay } from '../libraryTime';
+import { libraryDay, libraryZone } from '../libraryTime';
 import { stateLabel, unreadDay } from './echoApi';
 import {
   echoJobStatus,
@@ -49,6 +52,7 @@ type Props = {
   date: string;
   navigate: (date: string) => void;
   openSettings: () => void;
+  setupText: () => void;
   pending: boolean;
   actionError: string;
   generate: (yesterday?: boolean) => Promise<void>;
@@ -65,6 +69,7 @@ export default function EchoContent({
   date,
   navigate,
   openSettings,
+  setupText,
   pending,
   actionError,
   generate,
@@ -104,6 +109,19 @@ export default function EchoContent({
       owner === model.owner
     )
       await (unread ? selection.markUnread() : selection.markRead());
+  }
+  async function reviewYesterday() {
+    const owner = model.owner;
+    if (
+      (await native.confirm({
+        title: tr('整理昨天的资料？'),
+        body: tr('将把范围内的资料发送给文本模型，可能产生费用。本次操作不会更改自动整理设置。'),
+        confirmText: tr('整理昨天'),
+      })) &&
+      owner === model.owner &&
+      installation.echo
+    )
+      await generate(true);
   }
   async function confirmHistory(trash = false) {
     const owner = model.owner;
@@ -160,6 +178,7 @@ export default function EchoContent({
     latestDate = latestEchoDate(calendarDates, today),
     selected = locatedDate || date || latestDate,
     current = day?.local_date || selected || today,
+    firstEntry = items[0],
     running = !!day?.job && ['queued', 'leased', 'running', 'retry_wait'].includes(day.job.state),
     ratio = coverageRatio(day?.coverage || null),
     groups = groupEchoItems(day?.body?.items || []);
@@ -265,10 +284,34 @@ export default function EchoContent({
   }, [locateVersion, items, visible, desktop]);
   return (
     <>
-      <div className="echo-heading echo-desktop-title">
-        <span className="echo-eyebrow">DAILY ECHO</span>
-        <h1>{tr('回响')}</h1>
-        <p>{tr('念念不忘，必有回响。')}</p>
+      <div className="echo-heading">
+        <div className="echo-desktop-title">
+          <h1>{tr('每日回响')}</h1>
+          <p>{tr('从录音和文稿里回顾决定，跟进还没做完的事。')}</p>
+        </div>
+        <div className="echo-review-actions">
+          {installation.echo ? (
+            <button
+              className="button"
+              disabled={pending || selection.busy}
+              onClick={() => void reviewYesterday()}
+            >
+              <Sparkles size={16} />
+              {tr('整理昨天')}
+            </button>
+          ) : installation.echo_paused ? (
+            <span className="echo-paused">{tr('服务器已暂停生成，仍可查看已有回响。')}</span>
+          ) : (
+            <button className="button" onClick={setupText}>
+              <KeyRound size={16} />
+              {tr('配置文本模型')}
+            </button>
+          )}
+          <button className="button light" onClick={openSettings}>
+            <Settings2 size={16} />
+            {tr('回响设置')}
+          </button>
+        </div>
       </div>
       <div className="echo-workspace">
         {native.dialog}
@@ -392,7 +435,11 @@ export default function EchoContent({
                 </h3>
                 <p>
                   {model.readState === 'all'
-                    ? tr('有资料时，可单次整理昨天或在账号与设置中开启自动回响。')
+                    ? installation.echo_paused
+                      ? tr('生成已由服务器停用。')
+                      : installation.echo
+                        ? tr('有资料时，可单次整理昨天，或在回响设置中开启自动整理。')
+                        : tr('配置文本模型后，就能从录音和文稿生成回响。自动整理默认关闭。')
                     : tr('可切换筛选查看其他回响。')}
                 </p>
               </div>
@@ -523,233 +570,292 @@ export default function EchoContent({
             )}
           </PullToRefresh>
         </aside>
-        <article
-          ref={detailPane}
-          tabIndex={desktop ? 0 : undefined}
-          className="echo-detail"
-          aria-label={tr('每日回响详情')}
-        >
-          <header className="echo-detail-top">
-            <button
-              className="icon echo-back"
-              aria-label={tr('返回回响列表')}
-              onClick={() => navigate('')}
-            >
-              <ChevronLeft size={21} />
-            </button>
-            <span className="echo-toolbar-label" title={error || actionError} aria-live="polite">
-              {error ||
-                actionError ||
-                jobStatus?.label ||
-                (loading && date ? tr('正在读取…') : tr('每日回响'))}
-            </span>
-            <CopyTextButton
-              text={echoMarkdown(day)}
-              iconOnly
-              label={tr('复制回响 Markdown')}
-              iconSize={18}
-              className="echo-report-copy"
-              disabled={!day?.body}
-            />
-          </header>
-          <div className="echo-hero">
-            <div className="echo-collection-date">
-              <span>
-                {dateLabel(current, true)} {tr('· 收录日')}
+        {!date ? (
+          <article className="echo-detail" aria-label={tr('每日回响详情')}>
+            <div className="echo-intro">
+              <span className="echo-intro-icon">
+                <Radio size={28} />
               </span>
+              {error || actionError ? (
+                <>
+                  <p role="alert">{error || actionError}</p>
+                  <button className="text-button" onClick={refresh}>
+                    {tr('重试读取')}
+                  </button>
+                </>
+              ) : firstEntry ? (
+                <>
+                  <span>{dateLabel(firstEntry.local_date, true)}</span>
+                  <h2>
+                    {['invalidated', 'revoked'].includes(firstEntry.state)
+                      ? tr('资料已变更，等待重新整理')
+                      : echoHeadline(firstEntry.headline)}
+                  </h2>
+                  <p>{tr('选择一天，查看当时的决定、对应的原文和后来有依据的进展。')}</p>
+                  <button
+                    className="button light"
+                    disabled={selection.active}
+                    onClick={() => navigate(firstEntry.local_date)}
+                  >
+                    {tr('打开这份回响')} <ChevronRight size={16} />
+                  </button>
+                </>
+              ) : listLoading ? (
+                <p role="status">{tr('正在读取…')}</p>
+              ) : (
+                <>
+                  <h2>{tr('昨天决定了什么？')}</h2>
+                  <p>
+                    {tr(
+                      '按收录日整理录音和文稿，点开来源就能核对原文。开启跨日跟进后，后续进展会显示在原来的计划旁。',
+                    )}
+                  </p>
+                  <button className="button light" onClick={openSettings}>
+                    <Settings2 size={16} /> {tr('选择资料范围')}
+                  </button>
+                </>
+              )}
             </div>
-            <h2>
-              {date
-                ? day && ['invalidated', 'revoked'].includes(day.state)
+          </article>
+        ) : (
+          <article
+            ref={detailPane}
+            tabIndex={desktop ? 0 : undefined}
+            className="echo-detail"
+            aria-label={tr('每日回响详情')}
+          >
+            <header className="echo-detail-top">
+              <button
+                className="icon echo-back"
+                aria-label={tr('返回回响列表')}
+                onClick={() => navigate('')}
+              >
+                <ChevronLeft size={21} />
+              </button>
+              <span className="echo-toolbar-label" title={error || actionError} aria-live="polite">
+                {error ||
+                  actionError ||
+                  jobStatus?.label ||
+                  (loading && date ? tr('正在读取…') : tr('每日回响'))}
+              </span>
+              <CopyTextButton
+                text={echoMarkdown(day)}
+                iconOnly
+                label={tr('复制回响 Markdown')}
+                iconSize={18}
+                className="echo-report-copy"
+                disabled={!day?.body}
+              />
+            </header>
+            <div className="echo-hero">
+              <div className="echo-collection-date">
+                <span>
+                  {dateLabel(current, true)} {tr('· 收录日')}
+                </span>
+              </div>
+              <h2>
+                {day && ['invalidated', 'revoked'].includes(day.state)
                   ? tr('资料已变更，等待重新整理')
-                  : echoHeadline(day?.body?.headline || day?.headline)
-                : tr('拾起昨天，留住有用的回应。')}
-            </h2>
-            <p>
-              {shortOverview || (!date ? tr('从纳入的录音与文稿中，整理有依据的每日回顾。') : null)}
-            </p>
-            {(error || actionError) && (
-              <div className="echo-read-status" role="alert">
-                <span title={error || actionError}>{error || actionError}</span>
-                <button className="text-button" onClick={refresh}>
-                  {tr('重试读取')}
-                </button>
+                  : echoHeadline(day?.body?.headline || day?.headline)}
+              </h2>
+              {shortOverview && <p>{shortOverview}</p>}
+              {(error || actionError) && (
+                <div className="echo-read-status" role="alert">
+                  <span title={error || actionError}>{error || actionError}</span>
+                  <button className="text-button" onClick={refresh}>
+                    {tr('重试读取')}
+                  </button>
+                </div>
+              )}
+            </div>
+            {day && (
+              <EchoFollowUps
+                key={model.owner + ':' + day.id}
+                events={day.follow_ups || []}
+                dayId={day.id}
+                navigate={navigate}
+                setReference={setFollowReference}
+                adjust={setTrackingEvent}
+              />
+            )}
+            {day?.has_update && day?.body && (
+              <div className="echo-update-notice">
+                <span>{tr('资料或版本有补充。当前保留可读内容，整理后再核对更新。')}</span>
+                {installation.echo && (
+                  <button
+                    className="text-button"
+                    disabled={pending || running}
+                    onClick={() => void generate()}
+                  >
+                    {tr('补充更新')}
+                    <ChevronRight size={14} />
+                  </button>
+                )}
               </div>
             )}
-          </div>
-          {day && (
-            <EchoFollowUps
-              key={model.owner + ':' + day.id}
-              events={day.follow_ups || []}
-              dayId={day.id}
-              navigate={navigate}
-              setReference={setFollowReference}
-              adjust={setTrackingEvent}
-            />
-          )}
-          {day?.has_update && day?.body && (
-            <div className="echo-update-notice">
-              <span>{tr('资料或版本有补充。当前保留可读内容，整理后再核对更新。')}</span>
-              <button
-                className="text-button"
-                disabled={pending || running}
-                onClick={() => void generate()}
-              >
-                {tr('补充更新')}
-                <ChevronRight size={14} />
-              </button>
-            </div>
-          )}
-          {day?.body ? (
-            <div ref={bodyRef} className="echo-body">
-              {groups.map((group) => (
-                <section className={'echo-section echo-' + group.kind} key={group.kind}>
-                  <div className="echo-section-title">
-                    <span className="echo-section-icon">
-                      {group.kind === 'progress' ? (
-                        <Check size={16} />
-                      ) : group.kind === 'follow_up' ? (
-                        <Clock size={16} />
-                      ) : group.kind === 'suggestion' ? (
-                        <Sparkles size={16} />
-                      ) : (
-                        <FileText size={16} />
-                      )}
-                    </span>
-                    <h3>{group.title}</h3>
-                    <small>{group.caption}</small>
-                  </div>
-                  {group.items.map((item) => (
-                    <article
-                      className={
-                        'echo-item ' +
-                        (group.kind === 'follow_up'
-                          ? 'echo-follow-card'
-                          : group.kind === 'suggestion'
-                            ? 'echo-suggestion-card'
-                            : 'echo-fact')
-                      }
-                      key={item.item_id}
-                    >
-                      {group.kind === 'suggestion' && (
-                        <small className="echo-suggestion-note">
-                          {tr('来自纳入资料的可选建议')}
-                        </small>
-                      )}
-                      <h4>{item.ignored ? tr('已忽略此项') : item.corrected_value || item.text}</h4>
-                      {item.subject && (
-                        <p className="echo-item-context">
-                          {item.subject.label}
-                          {item.subject.identity_basis === 'unconfirmed'
-                            ? tr(' · 身份未确认为账号本人')
-                            : ''}
-                        </p>
-                      )}
-                      <footer className="echo-item-actions">
-                        <div>
-                          {item.evidence_refs?.map((ref, index) => (
-                            <button
-                              className="echo-source-chip"
-                              key={ref}
-                              onClick={() => setReference(ref)}
-                            >
-                              <FileText size={13} />
-                              {tr('来源')} {index + 1}
-                            </button>
-                          ))}
-                        </div>
-                        <button className="echo-quiet" onClick={() => setFeedback(item)}>
-                          {item.ignored
-                            ? tr('撤销忽略')
+            {day?.body ? (
+              <div ref={bodyRef} className="echo-body">
+                {groups.map((group) => (
+                  <section className={'echo-section echo-' + group.kind} key={group.kind}>
+                    <div className="echo-section-title">
+                      <span className="echo-section-icon">
+                        {group.kind === 'progress' ? (
+                          <Check size={16} />
+                        ) : group.kind === 'follow_up' ? (
+                          <Clock size={16} />
+                        ) : group.kind === 'suggestion' ? (
+                          <Sparkles size={16} />
+                        ) : (
+                          <FileText size={16} />
+                        )}
+                      </span>
+                      <h3>{group.title}</h3>
+                      <small>{group.caption}</small>
+                    </div>
+                    {group.items.map((item) => (
+                      <article
+                        className={
+                          'echo-item ' +
+                          (group.kind === 'follow_up'
+                            ? 'echo-follow-card'
                             : group.kind === 'suggestion'
-                              ? tr('调整建议')
-                              : group.kind === 'follow_up'
-                                ? tr('纠正 / 忽略')
-                                : item.corrected
-                                  ? tr('已纠正 · 再修改')
-                                  : tr('内容有误')}
-                        </button>
-                      </footer>
-                    </article>
-                  ))}
-                </section>
-              ))}
-            </div>
-          ) : (
-            <div className="echo-state-panel" role="status">
-              <Sprout size={38} />
-              <h3>{stateHeading(day)}</h3>
-              <p>{stateDescription(day)}</p>
-              {day && ['failed', 'invalidated', 'revoked'].includes(day.state) && (
-                <button
-                  className="button"
-                  disabled={pending || running}
-                  onClick={() => void generate()}
-                >
-                  {day.state === 'failed' ? tr('重试整理') : tr('重新整理此日')}
-                </button>
-              )}
-              {!settings?.enabled && (
-                <button className="text-button" onClick={openSettings}>
-                  {tr('前往账号与设置')}
-                </button>
-              )}
-            </div>
-          )}
-          {day && (
-            <button className="echo-coverage" onClick={() => setDialog('coverage')}>
-              <span>
-                <strong>{coverageText(day.coverage)}</strong>
-                <span>
-                  {tr('查看范围')}
-                  <ArrowUpRight size={14} />
-                </span>
-              </span>
-              <span className="echo-coverage-track" aria-hidden="true">
-                <span style={{ width: ratio === null ? '0%' : ratio + '%' }} />
-              </span>
-              <small>
-                {day.coverage?.enumeration_complete === false
-                  ? tr('正在统计，尚不能确认覆盖总数')
-                  : day.coverage?.complete
-                    ? tr('本次可用资料已纳入；点击查看逐份范围')
-                    : tr('仅对实际纳入资料形成结论；等待或失败资料不计入已纳入')}
-              </small>
-            </button>
-          )}
-          {day?.body && (
-            <div className="echo-detail-foot">
-              <span
-                className="echo-report-meta"
-                role="status"
-                aria-live="polite"
-                title={jobStatus?.detail || updatedLabel(day)}
-              >
-                {updatedLabel(day)}
-                {day?.current_revision && (
-                  <>
-                    {' '}
-                    {tr('· 第')} {day.current_revision} {tr('版')}
-                  </>
-                )}
-              </span>
-              <div className="echo-detail-foot-actions">
-                <span>{tr('仅依据纳入资料 · 不代替原始记录')}</span>
-                <button
-                  className="echo-quiet"
-                  disabled={pending || running}
-                  onClick={() => void generate()}
-                >
-                  {pending
-                    ? tr('正在提交')
-                    : jobStatus?.busy
-                      ? jobStatus.label
-                      : tr('重新整理此日')}
-                </button>
+                              ? 'echo-suggestion-card'
+                              : 'echo-fact')
+                        }
+                        key={item.item_id}
+                      >
+                        {group.kind === 'suggestion' && (
+                          <small className="echo-suggestion-note">
+                            {tr('来自纳入资料的可选建议')}
+                          </small>
+                        )}
+                        <h4>
+                          {item.ignored ? tr('已忽略此项') : item.corrected_value || item.text}
+                        </h4>
+                        {item.subject && (
+                          <p className="echo-item-context">
+                            {item.subject.label}
+                            {item.subject.identity_basis === 'unconfirmed'
+                              ? tr(' · 身份未确认为账号本人')
+                              : ''}
+                          </p>
+                        )}
+                        <footer className="echo-item-actions">
+                          <div>
+                            {item.evidence_refs?.map((ref, index) => (
+                              <button
+                                className="echo-source-chip"
+                                key={ref}
+                                onClick={() => setReference(ref)}
+                              >
+                                <FileText size={13} />
+                                {tr('来源 {0}', index + 1)}
+                              </button>
+                            ))}
+                          </div>
+                          <button className="echo-quiet" onClick={() => setFeedback(item)}>
+                            {item.ignored
+                              ? tr('撤销忽略')
+                              : group.kind === 'suggestion'
+                                ? tr('调整建议')
+                                : group.kind === 'follow_up'
+                                  ? tr('纠正 / 忽略')
+                                  : item.corrected
+                                    ? tr('已纠正 · 再修改')
+                                    : tr('内容有误')}
+                          </button>
+                        </footer>
+                      </article>
+                    ))}
+                  </section>
+                ))}
               </div>
-            </div>
-          )}
-        </article>
+            ) : (
+              <div className="echo-state-panel" role="status">
+                <Sprout size={38} />
+                <h3>{stateHeading(day)}</h3>
+                <p>{stateDescription(day)}</p>
+                {installation.echo &&
+                  day &&
+                  ['failed', 'invalidated', 'revoked'].includes(day.state) && (
+                    <button
+                      className="button"
+                      disabled={pending || running}
+                      onClick={() => void generate()}
+                    >
+                      {day.state === 'failed' ? tr('重试整理') : tr('重新整理此日')}
+                    </button>
+                  )}
+                {!installation.echo && (
+                  <p>
+                    {installation.echo_paused
+                      ? tr('服务器已暂停生成，仍可查看已有回响。')
+                      : tr('生成新回响需要文本模型。已有回响不受影响。')}
+                  </p>
+                )}
+                {installation.echo && !settings?.enabled && (
+                  <button className="text-button" onClick={openSettings}>
+                    {tr('设置自动整理')}
+                  </button>
+                )}
+              </div>
+            )}
+            {day && (
+              <button className="echo-coverage" onClick={() => setDialog('coverage')}>
+                <span>
+                  <strong>{coverageText(day.coverage)}</strong>
+                  <span>
+                    {tr('查看范围')}
+                    <ArrowUpRight size={14} />
+                  </span>
+                </span>
+                <span className="echo-coverage-track" aria-hidden="true">
+                  <span style={{ width: ratio === null ? '0%' : ratio + '%' }} />
+                </span>
+                <small>
+                  {day.coverage?.enumeration_complete === false
+                    ? tr('正在统计，尚不能确认覆盖总数')
+                    : day.coverage?.complete
+                      ? tr('本次可用资料已纳入；点击查看逐份范围')
+                      : tr('仅对实际纳入资料形成结论；等待或失败资料不计入已纳入')}
+                </small>
+              </button>
+            )}
+            {day?.body && (
+              <div className="echo-detail-foot">
+                <span
+                  className="echo-report-meta"
+                  role="status"
+                  aria-live="polite"
+                  title={jobStatus?.detail || updatedLabel(day)}
+                >
+                  {updatedLabel(day)}
+                  {day?.current_revision && <> {tr('· 第 {0} 版', day.current_revision)}</>}
+                </span>
+                <div className="echo-detail-foot-actions">
+                  <span>{tr('仅依据纳入资料 · 不代替原始记录')}</span>
+                  {installation.echo ? (
+                    <button
+                      className="echo-quiet"
+                      disabled={pending || running}
+                      onClick={() => void generate()}
+                    >
+                      {pending
+                        ? tr('正在提交')
+                        : jobStatus?.busy
+                          ? jobStatus.label
+                          : tr('重新整理此日')}
+                    </button>
+                  ) : (
+                    <span>
+                      {installation.echo_paused ? tr('服务器已暂停') : tr('待配置文本模型')}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </article>
+        )}
       </div>
     </>
   );

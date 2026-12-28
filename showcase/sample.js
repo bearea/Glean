@@ -7,7 +7,19 @@ const copy = {
     synthetic: 'Fictional release update · Synthetic voice',
     intro: 'Search this short voice note. Play a match to check the exact words.',
     scope: 'This sample runs in your browser. Glean stores your own notes on your server.',
-    video: 'Watch the app',
+    tours: 'Watch Glean in action',
+    recording: 'Search and replay',
+    why: 'Why did the launch move?',
+    echo: 'Daily Echo',
+    whatNext: 'Did Maya ever test the fix?',
+    movieError: 'Download the MP4 to play this video.',
+    recordingCredit: 'Fictional recording · Synthetic English voice · English captions',
+    echoCredit:
+      'Fictional example · Scripted model replies · Synthetic English narration · English captions',
+    next: 'Next · ',
+    close: 'Close video',
+    playVideo: 'Play video',
+    subtitles: 'Subtitles',
     audio: 'Audio',
     captions: 'Captions',
     search: 'Search the transcript',
@@ -33,7 +45,18 @@ const copy = {
     synthetic: '虚构的发布简报 · 英文合成语音',
     intro: '试着在这条语音笔记里搜索一个词，点开匹配的段落，听听当时怎么说。',
     scope: '此示例在浏览器内运行。部署拾臻后，自己的资料会保存在自己的服务器上。',
-    video: '观看实录',
+    tours: '看拾臻实录',
+    recording: '搜索和回听',
+    why: '测试版为什么延期了？',
+    echo: '每日回响',
+    whatNext: 'Maya 后来验证过修复吗？',
+    movieError: '当前无法在线播放，请下载 MP4 观看。',
+    recordingCredit: '虚构录音 · 英文合成语音 · 中文字幕',
+    echoCredit: '虚构案例 · 预设模型回复 · 英文合成旁白 · 中文字幕',
+    next: '接着看 · ',
+    close: '关闭视频',
+    playVideo: '播放视频',
+    subtitles: '字幕',
     audio: '下载音频',
     captions: '双语字幕',
     search: '搜索原文',
@@ -64,6 +87,9 @@ const notice = byId('notice');
 const failure = byId('failure');
 const language = byId('language');
 const locationURL = new URL(location.href);
+const tourLinks = document.querySelectorAll('[data-tour]');
+const cinema = byId('cinema');
+const movie = byId('movie');
 let lang = /^zh\b/i.test(locationURL.searchParams.get('lang') || navigator.language) ? 'zh' : 'en';
 let c = copy[lang];
 let track;
@@ -95,7 +121,7 @@ function localize() {
   const zh = lang === 'zh';
   c = copy[lang];
   document.documentElement.lang = zh ? 'zh-CN' : 'en';
-  document.title = 'Glean · ' + c.first + (zh ? '' : ' ') + c.second;
+  if (!cinema.open) document.title = 'Glean · ' + c.first + (zh ? '' : ' ') + c.second;
   for (const node of document.querySelectorAll('[data-copy]'))
     node.textContent = c[node.dataset.copy];
   language.textContent = zh ? 'English' : '简体中文';
@@ -103,10 +129,11 @@ function localize() {
   byId('install').href =
     'https://github.com/bearea/Glean' +
     (zh ? '/blob/main/README.zh-CN.md#快速开始' : '#quick-start');
-  byId('video').href =
-    'https://github.com/bearea/Glean/releases/download/v0.1.0/Glean-tour-' +
-    (zh ? 'zh-CN' : 'en') +
-    '.mp4';
+  for (const link of tourLinks) link.href = tourURL(link.dataset.tour);
+  byId('movie-close').setAttribute('aria-label', c.close);
+  byId('movie-play').setAttribute('aria-label', c.playVideo);
+  byId('movie-lang').textContent = language.textContent;
+  byId('movie-lang').lang = language.lang;
   query.placeholder = c.search;
   query.setAttribute('aria-label', c.search);
   seek.setAttribute('aria-label', c.seek);
@@ -275,15 +302,124 @@ query.addEventListener('input', search);
 query.addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && !event.isComposing && filtered.length) playClip(filtered[0]);
 });
-language.addEventListener('click', () => {
+// Only the two built-in films are addressable. Deep links wait for a play gesture.
+function tourURL(id) {
+  return '?tour=' + id + '&lang=' + lang;
+}
+let movieRequest;
+function unloadMovie() {
+  movieRequest?.abort();
+  movieRequest = undefined;
+  movie.pause();
+  if (movie.src.startsWith('blob:')) URL.revokeObjectURL(movie.src);
+  movie.onloadedmetadata = null;
+  movie.replaceChildren();
+  byId('movie-line').hidden = true;
+  byId('movie-line').textContent = '';
+  movie.removeAttribute('src');
+  movie.load();
+}
+
+async function showTour(id, playNow = false, position = 0) {
+  if (id !== 'recording' && id !== 'echo') return;
+  stop();
+  const echo = id === 'echo';
+  const next = echo ? 'recording' : 'echo';
+  const name = (echo ? 'Glean-daily-echo-' : 'Glean-tour-') + (lang === 'zh' ? 'zh-CN' : 'en');
+  history.replaceState(null, '', tourURL(id));
+  locationURL.search = location.search;
+  byId('movie-title').textContent = c[id];
+  document.title = 'Glean · ' + c[id];
+  byId('movie-credit').textContent = echo ? c.echoCredit : c.recordingCredit;
+  byId('movie-error').hidden = true;
+  byId('movie-next').textContent = c.next + c[next];
+  byId('movie-next').href = tourURL(next);
+  byId('movie-download').href = name + '.mp4';
+  byId('movie-captions').href = name + '.vtt';
+  byId('movie-play').hidden = false;
+  unloadMovie();
+  byId('movie-line').hidden = false;
+  byId('movie-line').textContent = echo ? c.whatNext : c.why;
+  movie.poster = (echo ? 'daily-echo-' : 'desktop-') + lang + '.png';
+  if (!cinema.open) cinema.showModal();
+  const controller = new AbortController();
+  movieRequest = controller;
+  byId('movie-play').disabled = true;
+  try {
+    // The films are small. A blob supports seeking even on hosts without range requests.
+    const response = await fetch(name + '.mp4', { signal: controller.signal });
+    if (!response.ok) throw Error('Film unavailable');
+    const file = await response.blob();
+    if (controller.signal.aborted) return;
+    movie.onloadedmetadata = () => {
+      if (position) movie.currentTime = Math.min(position, movie.duration);
+    };
+    movie.src = URL.createObjectURL(file);
+    // The MP4 includes captions. On narrow screens also show them at reading size.
+    const captions = document.createElement('track');
+    captions.kind = 'metadata';
+    captions.srclang = lang === 'zh' ? 'zh-CN' : 'en';
+    captions.src = name + '.vtt';
+    movie.append(captions);
+    captions.track.mode = 'hidden';
+    captions.track.oncuechange = () => {
+      if (controller.signal.aborted) return;
+      const cue = captions.track.activeCues?.[0];
+      if (!cue) return;
+      byId('movie-line').textContent = cue.text;
+    };
+    byId('movie-play').disabled = false;
+    if (playNow) void movie.play().catch(() => {});
+  } catch {
+    if (!controller.signal.aborted) movieFailed();
+  }
+}
+function videoLink(event) {
+  if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+  event.preventDefault();
+  showTour(new URL(event.currentTarget.href).searchParams.get('tour'), true);
+}
+for (const link of [...tourLinks, byId('movie-next')]) link.addEventListener('click', videoLink);
+byId('movie-play').addEventListener('click', () => void movie.play().catch(() => {}));
+movie.addEventListener('play', () => {
+  byId('movie-play').hidden = true;
+});
+movie.addEventListener('error', () => {
+  if (movie.getAttribute('src')) movieFailed();
+});
+function movieFailed() {
+  // Browsers without H.264 support can still offer both files.
+  byId('movie-error').hidden = false;
+  byId('movie-play').hidden = true;
+  const release = 'https://github.com/bearea/Glean/releases/download/v0.1.2/';
+  for (const id of ['movie-download', 'movie-captions']) {
+    const link = byId(id);
+    link.href = release + new URL(link.href).pathname.split('/').at(-1);
+  }
+}
+byId('movie-close').addEventListener('click', () => cinema.close());
+cinema.addEventListener('click', (event) => {
+  if (event.target === cinema) cinema.close();
+});
+cinema.addEventListener('close', () => {
+  unloadMovie();
+  locationURL.searchParams.delete('tour');
+  history.replaceState(null, '', locationURL);
+  document.title = 'Glean · ' + c.first + (lang === 'zh' ? '' : ' ') + c.second;
+});
+byId('movie-lang').addEventListener('click', switchLanguage);
+language.addEventListener('click', switchLanguage);
+function switchLanguage() {
   const index = c.hints.indexOf(query.value);
   lang = lang === 'en' ? 'zh' : 'en';
   if (index >= 0) query.value = copy[lang].hints[index];
   locationURL.searchParams.set('lang', lang);
   history.replaceState(null, '', locationURL);
   localize();
-});
+  if (cinema.open) showTour(locationURL.searchParams.get('tour'), !movie.paused, movie.currentTime);
+}
 localize();
+showTour(locationURL.searchParams.get('tour'));
 try {
   // A local blob stays seekable even on static servers without byte-range support.
   const [response, sound] = await Promise.all([fetch('sample.json'), fetch('release.mp3')]);
@@ -308,5 +444,5 @@ try {
   localize();
 } catch {
   notice.textContent = c.failed;
-  language.disabled = true;
+  query.disabled = play.disabled = seek.disabled = true;
 }

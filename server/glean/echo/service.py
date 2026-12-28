@@ -79,6 +79,12 @@ class EchoService:
                 clock = body.get("generate_time", old["generate_time"])
                 if type(enabled) is not bool or type(suggestions) is not bool:
                     fail("invalid_settings", 422)
+                if self.config is not None and not self.config.echo_enabled:
+                    # Keep history, scope controls and opting out available without a model.
+                    if (enabled and not old["enabled"]) or (
+                        tracking and not old["tracking_enabled"]
+                    ):
+                        fail("echo_disabled", 503)
                 if type(late) is not int or not 0 <= late <= 30:
                     fail("invalid_auto_late_days", 422)
                 try:

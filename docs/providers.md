@@ -15,6 +15,20 @@ Start with **Settings → Model providers**. On a wide screen, open the account 
 
 For each service, choose a supported provider and enter the fields it requests. Save the configuration, then try an innocuous example. Saving validates the settings locally. Your first use checks the credentials with the service and can incur charges.
 
+## Daily Echo
+
+[Watch the 36-second walkthrough](https://bearea.github.io/Glean/?tour=echo&lang=en) to follow a Sunday decision into Monday’s test log. The walkthrough uses fictional notes and scripted model replies. Loading the sample recording alone will not create those reports.
+
+1. Open **Daily Echo** in the sidebar or **Echo** on a phone. You can read existing entries, follow citations and select sources before configuring a service.
+2. Open **Echo settings**. Choose the source types and recording folders you want to include. Review exclusions before sending anything. Removing sources can hide older reports that cite them.
+3. Choose **Set up text generation** or open **Settings → Model providers → Text generation**. The optional **Notes and Echo model** shares this provider’s URL and key. Leave it blank to use the main text model. Speech, vision and voiceprint credentials are independent.
+4. Choose **Review yesterday** and confirm. This one-time review uses the previous calendar day in the library time zone, based on when material was added. It can incur charges. An empty day gets a short status message.
+5. In **Echo settings**, save **Generate Echo automatically** with a daily start time if you want a schedule. The schedule starts with the day you enable it. To check earlier open items, enable **Find later updates automatically** separately. Both switches start off.
+
+Follow-ups compare a new review with open items from the preceding seven days. Items from days 8–14 are checked at most once a week. When new evidence supports an update, open **Later updates** on the original day to inspect the linked review. The original plan stays in place.
+
+Removing the text key pauses generation. If you intend to keep automatic work off, switch it off explicitly. Saved preferences can resume when a provider becomes available again. An operator can pause generation with `GLEAN_ECHO_ENABLED=0`. Existing reviews remain available.
+
 ## What leaves the server
 
 | Service | Accepted interface | Data sent when used |
@@ -68,7 +82,7 @@ Fill complete groups in a private editor. Keep the file out of Git. Use plain va
 
 Configured environment groups are read-only in the UI. They take precedence over any saved entry in that slot. An older saved entry can become active again if the override is removed. Clear it in the UI before switching management methods. With the source launcher, process variables override `server/.env`.
 
-`GLEAN_ECHO_ENABLED=0` disables the Echo workers. Enabling workers makes Echo available with a text provider. The owner chooses whether to use automatic reports. `GLEAN_OUTPUT_LANGUAGE` accepts `en` or `zh`. The language chosen during first registration and the saved **Output language** preference take precedence. Existing notes keep their original language.
+`GLEAN_OUTPUT_LANGUAGE` accepts `en` or `zh`. The language chosen during first registration and the saved **Output language** preference take precedence. Existing notes keep their original language.
 
 ## Storage and removal
 

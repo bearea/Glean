@@ -185,6 +185,7 @@ def public_events(service, db, owner, eid):
             continue
         row["evidence_refs"] = json.loads(row.pop("refs_json"))
         row["original_text"] = tracking["text"]
+        row["update_text"] = row["text"]  # Keep the citation in text for existing API clients.
         basis = json.loads(row.pop("basis_json") or "null")
         row["basis"] = basis
         if basis:

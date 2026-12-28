@@ -1,4 +1,5 @@
 import { libraryZone } from '../libraryTime';
+import { installation } from '../installation';
 import { t as tr } from '../i18n';
 import { Check, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -44,7 +45,15 @@ export default function EchoSettings({
       .finally(() => {
         if (!controller.signal.aborted) setFolderLoading(false);
       });
-    if (!value) echoApi.settings(controller.signal).then(setDraft).catch(fail);
+    if (!value)
+      echoApi
+        .settings(controller.signal)
+        .then((settings) => {
+          if (controller.signal.aborted) return;
+          setDraft(settings);
+          setFolderMode(settings.scope.folder_ids.length ? 'selected' : 'all');
+        })
+        .catch(fail);
     return () => controller.abort();
   }, []);
   function fail(e: unknown) {
@@ -70,7 +79,9 @@ export default function EchoSettings({
         close();
       }
     } catch (e) {
-      fail(e);
+      if (e instanceof ApiError && e.code === 'echo_disabled')
+        setError(tr('回响生成已暂停，请检查文本模型与服务器设置。'));
+      else fail(e);
       if (e instanceof ApiError && e.status === 409) {
         try {
           const latest = await echoApi.settings(controller.signal);
@@ -120,14 +131,19 @@ export default function EchoSettings({
       scope: { source_kinds: [], folder_ids: [], excluded_source_ids: [] },
     },
     disabled = !draft || pending;
-  const toggle = (label: string, checked: boolean, change: (checked: boolean) => void) => (
+  const toggle = (
+    label: string,
+    checked: boolean,
+    change: (checked: boolean) => void,
+    needsModel = false,
+  ) => (
     <button
       className="echo-ios-switch"
       type="button"
       role="switch"
       aria-label={label}
       aria-checked={checked}
-      disabled={disabled}
+      disabled={disabled || (needsModel && !installation.echo && !checked)}
       onClick={() => change(!checked)}
     >
       <span />
@@ -136,11 +152,21 @@ export default function EchoSettings({
   return (
     <EchoDialog sheet back className="echo-settings-panel" title={tr('回响设置')} close={close}>
       <div className="echo-ios-settings" aria-busy={!draft || undefined}>
+        {!installation.echo && (
+          <p className="echo-settings-note echo-requirement">
+            {installation.echo_paused
+              ? tr('服务器已暂停生成，仍可查看已有回响。')
+              : tr('请先在「模型与服务」中配置文本生成。可以先选择资料范围，已有回响仍可查看。')}
+            {(form.enabled || form.tracking_enabled) && (
+              <> {tr('恢复服务后将沿用已保存的开关。')}</>
+            )}
+          </p>
+        )}
         <h3>{tr('自动整理')}</h3>
         <div className="echo-settings-group">
           <div className="echo-settings-row">
             <span>{tr('自动整理回响')}</span>
-            {toggle(tr('自动整理回响'), form.enabled, (enabled) => edit({ enabled }))}
+            {toggle(tr('自动整理回响'), form.enabled, (enabled) => edit({ enabled }), true)}
           </div>
           <label className="echo-settings-row">
             <span>{tr('每天开始时间')}</span>
@@ -166,14 +192,17 @@ export default function EchoSettings({
               {tr('自动发现后续进展')}
               <small>{tr('将新资料与先前未完成的事项一同分析')}</small>
             </span>
-            {toggle(tr('自动跨日跟进'), !!form.tracking_enabled, (tracking_enabled) =>
-              edit({ tracking_enabled }),
+            {toggle(
+              tr('自动跨日跟进'),
+              !!form.tracking_enabled,
+              (tracking_enabled) => edit({ tracking_enabled }),
+              true,
             )}
           </div>
         </div>
         <p className="echo-settings-note">
           {tr(
-            '默认关闭，保存后生效。近30天活跃事项每天分析，30至90天安静事项每周核对；更久的事项休眠，提到相关内容时可唤醒。不会因长时间没有消息判定完成。',
+            '默认关闭。开启后，每次生成回响会核对前 7 天的未完成事项，前 8 至 14 天的事项最多每周核对一次。有新证据才会更新进展。',
           )}
         </p>
         <h3>{tr('回响内容')}</h3>

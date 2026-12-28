@@ -1,4 +1,6 @@
-// Export only the fictional recording and its viewer. No account or server data.
+// Export only the fictional recording, viewer and curated films. No account or server data.
+import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -74,4 +76,39 @@ await copyFile(new URL('docs/assets/social.png', root), new URL('social.png', ou
 await copyFile(captions, new URL('release.vtt', output));
 await copyFile(sound, new URL('release.mp3', output));
 await writeFile(new URL('sample.json', output), JSON.stringify({ cues, duration, peaks }));
+for (const lang of ['en', 'zh']) {
+  for (const poster of ['desktop', 'daily-echo']) {
+    const name = poster + '-' + lang + '.png';
+    await copyFile(new URL('docs/assets/' + name, root), new URL(name, output));
+  }
+}
+
+const [option, source] = process.argv.slice(2);
+if (option) {
+  assert(option === '--tours' && source, 'Expected --tours <release directory>');
+  const manifest = await readFile(new URL('showcase/tours.sha256', root), 'utf8');
+  const checksums = new Map(
+    manifest
+      .trim()
+      .split(/\r?\n/)
+      .map((line) => {
+        const [hash, name] = line.split('  ');
+        return [name, hash];
+      }),
+  );
+  for (const title of ['tour', 'daily-echo']) {
+    for (const language of ['en', 'zh-CN']) {
+      for (const extension of ['mp4', 'vtt']) {
+        const name = `Glean-${title}-${language}.${extension}`;
+        const data = await readFile(join(source, name));
+        assert.equal(
+          createHash('sha256').update(data).digest('hex'),
+          checksums.get(name),
+          'Unexpected release file: ' + name,
+        );
+        await writeFile(new URL(name, output), data);
+      }
+    }
+  }
+}
 console.log('Built the Glean sample in site-build/');

@@ -36,7 +36,7 @@ flowchart LR
 | Import and querying | [Knowledge API](../server/glean/knowledge_api.py) | Scopes limit query selection. The server rechecks owner access to evidence. |
 | Daily review | [Echo scheduler](../server/glean/echo/scheduler.py) | The owner enables the schedule. Jobs and source revisions persist across restarts. The library time zone defines each day from one local midnight to the next. |
 | Language | [Interface](../web/src/i18n.ts) and [generation](../server/glean/core/llm.py) | Localize controls and future generated prose separately. Preserve user material, quoted words and stable API identifiers. |
-| Public demonstration | [Static build](../scripts/build-showcase.mjs) | Only viewer files, the brand asset, colors and fictional audio/captions are exported. No live Glean API or user library is connected. |
+| Public demonstration | [Static build](../scripts/build-showcase.mjs) | The viewer, static images and fictional sample are independent of the application. The manual Pages build also checks the release films and captions against [pinned hashes](../showcase/tours.sha256). It has no access to a live Glean library. |
 
 ## Extending a provider
 

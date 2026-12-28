@@ -16,6 +16,7 @@ from fastapi.testclient import TestClient
 
 from glean.__main__ import build
 from glean.core.config import Settings
+from glean.echo.worker import Worker
 from glean.file_asr import FileASR
 from glean.providers import ProviderStore, endpoint
 
@@ -425,3 +426,58 @@ def test_only_valid_seek_ranges_are_exposed_from_file_providers():
     assert result["utterances"] == [
         {"text": text, "definite": True, "start_time": 300, "end_time": 1000}
     ]
+
+
+def test_daily_echo_keeps_history_and_settings_when_text_is_removed(owner):
+    setup = owner.get("/api/setup").json()
+    assert not setup["echo"] and not setup["echo_paused"]
+    assert owner.get("/api/echo/settings").json()["enabled"] is False
+    for option in ("enabled", "tracking_enabled"):
+        result = owner.patch(
+            "/api/echo/settings",
+            json={"expected_settings_version": 1, "request_id": option, option: True},
+        )
+        assert result.status_code == 503 and result.json()["error"]["code"] == "echo_disabled"
+    assert owner.put(API + "/text", json=provider(secrets.token_hex(16))).is_success
+    assert owner.get("/api/setup").json()["echo"]
+    assert owner.get("/api/echo/settings").json()["enabled"] is False
+    linked = owner.patch(
+        "/api/echo/settings",
+        json={"expected_settings_version": 1, "request_id": "schedule", "enabled": True},
+    ).json()
+    assert linked["enabled"]
+    # A pending job would block removal in some configurations. Finish the
+    # empty day locally, without a provider call.
+    submission = owner.post("/api/echo/yesterday", json={"request_id": "review"}).json()
+    owner.portal.call(Worker(owner.app.state.echo).once)
+    day = "/api/echo/days/" + submission["id"]
+    assert owner.get(day).json()["state"] == "empty"
+    assert owner.delete(API + "/text").is_success
+    assert not owner.get("/api/setup").json()["echo"]
+    assert owner.get(day).json()["state"] == "empty"
+    assert owner.get("/api/echo/days").is_success
+    assert owner.get("/api/echo/calendar-index").is_success
+    assert owner.get("/api/echo/unread").is_success
+    assert owner.post("/api/echo/yesterday", json={"request_id": "again"}).status_code == 503
+    assert owner.get("/api/echo/settings").json()["enabled"]
+    stop = owner.patch(
+        "/api/echo/settings",
+        json={
+            "expected_settings_version": linked["settings_version"],
+            "request_id": "stop",
+            "enabled": False,
+        },
+    )
+    assert not stop.json()["enabled"]
+
+
+def test_operator_can_pause_echo_without_hiding_history_or_requesting_a_new_key(tmp_path):
+    with TestClient(app_at(tmp_path, echo_allowed=False), base_url="http://localhost") as client:
+        assert client.post("/api/auth/register", json=make_login()).is_success
+        assert client.get("/api/setup").json()["echo_paused"]
+        result = client.put(API + "/text", json=provider(secrets.token_hex(16))).json()
+        assert result["capabilities"]["ai"] and result["capabilities"]["echo_paused"]
+        assert not result["capabilities"]["echo"]
+        assert client.get("/api/echo/days").is_success
+        assert client.get("/api/echo/settings").is_success
+        assert client.post("/api/echo/yesterday", json={"request_id": "test"}).status_code == 503

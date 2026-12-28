@@ -27,6 +27,7 @@ import type { User } from './api';
 import { errorMessage } from './session';
 export function SettingsSheet({
   showProviders = false,
+  startWithText = false,
   user,
   close,
   logout,
@@ -38,6 +39,7 @@ export function SettingsSheet({
   echoEnabled,
 }: {
   showProviders?: boolean;
+  startWithText?: boolean;
   user: User;
   close: () => void;
   logout: () => void;
@@ -77,7 +79,13 @@ export function SettingsSheet({
     return () => abort.abort();
   }, [retry]);
   if (services)
-    return <Providers close={showProviders ? close : () => setServices(false)} onError={onError} />;
+    return (
+      <Providers
+        startWithText={startWithText}
+        close={showProviders ? close : () => setServices(false)}
+        onError={onError}
+      />
+    );
   if (voiceprintsOpen)
     return (
       <VoiceprintsSheet
@@ -172,25 +180,25 @@ export function SettingsSheet({
                 </div>
               </>
             )}
-            {installation.echo && (
-              <>
-                <h3>{tr('每日回响')}</h3>
-                <div className="settings-group">
-                  <button className="settings-row" onClick={echoSettings}>
-                    <Radio size={19} />
-                    <span>{tr('回响设置')}</span>
-                    <small>
-                      {echoEnabled === undefined
+            <h3>{tr('每日回响')}</h3>
+            <div className="settings-group">
+              <button className="settings-row" onClick={echoSettings}>
+                <Radio size={19} />
+                <span>{tr('回响设置')}</span>
+                <small>
+                  {installation.echo_paused
+                    ? tr('服务器已暂停')
+                    : !installation.echo
+                      ? tr('待配置文本模型')
+                      : echoEnabled === undefined
                         ? tr('读取中')
                         : echoEnabled
                           ? tr('已开启')
                           : tr('未开启')}
-                    </small>
-                    <ChevronRight size={17} />
-                  </button>
-                </div>
-              </>
-            )}
+                </small>
+                <ChevronRight size={17} />
+              </button>
+            </div>
             <h3>{tr('连接与保存')}</h3>
             <div className="settings-group">
               <div>

@@ -1,7 +1,7 @@
 services:
   glean:
     build: .
-    image: glean-local:0.1.1
+    image: glean-local:0.1.2
     init: true
     restart: unless-stopped
     ports:

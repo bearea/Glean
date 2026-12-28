@@ -17,6 +17,6 @@ Security fixes target the current main branch and the latest published release. 
 
 请通过 [GitHub 私密安全报告](https://github.com/bearea/Glean/security/advisories/new) 提交问题。请提供版本、部署方式、受影响功能和用虚构数据复现的步骤。请勿公开真实录音、声纹、访问链接、Cookie 或密钥。凭据外泄时，请同时在对应服务商处撤销受影响的凭据。
 
-## Dependency review for 0.1.0 and 0.1.1
+## Dependency review through 0.1.2
 
 The Python lockfile includes Pillow 13.0.0. The [Pillow ImageMath advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) was still flagged in the release audit. Glean does not use ImageMath expressions. It limits document decoding to JPEG, PNG, WebP and GIF in a [shared image reader](server/glean/document_images.py). The application also rejects animated uploads. The upstream finding remains open in the release audit. Recheck this advisory when upgrading Pillow or adding image processing.

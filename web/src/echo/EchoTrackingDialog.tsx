@@ -50,7 +50,7 @@ export default function EchoTrackingDialog({
           ['reject', tr('判断不对'), tr('撤下这条关联，保留原回响')],
           ['stop', tr('不再关注'), tr('停止自动跟进此事项')],
           ['pin', tr('持续关注'), tr('不因长期没有消息进入休眠')],
-          ['unpin', tr('恢复普通跟进'), tr('按30天活跃、90天休眠的规则核对')],
+          ['unpin', tr('恢复普通跟进'), tr('按最近两周的跟进规则核对')],
           ['resume', tr('恢复关注'), tr('重新允许跟进此事项')],
         ].map(([action, title, caption]) => (
           <button

@@ -22,7 +22,13 @@ jobs:
         with:
           node-version: "24"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: node scripts/build-showcase.mjs
+      - name: Build the sample with verified release videos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.2 --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/tours" \
+            --pattern 'Glean-*.mp4' --pattern 'Glean-tour-*.vtt' --pattern 'Glean-daily-echo-*.vtt'
+          node scripts/build-showcase.mjs --tours "$RUNNER_TEMP/tours"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site-build

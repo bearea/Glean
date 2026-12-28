@@ -7,7 +7,9 @@ export type Installation = {
   ai: boolean;
   voiceprint: boolean;
   vision: boolean;
+  /** Whether a new report can run. Existing reports never need a provider. */
   echo: boolean;
+  echo_paused: boolean;
 };
 export const installation: Installation = {
   first_run: false,
@@ -17,6 +19,7 @@ export const installation: Installation = {
   vision: false,
   voiceprint: false,
   echo: false,
+  echo_paused: false,
 };
 
 export async function loadInstallation() {

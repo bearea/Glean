@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+- Keep Daily Echo visible on desktop and mobile before provider setup and after a text key is removed. Existing reviews, citations and follow-ups stay readable when generation is paused.
+- Set up text generation directly from Echo. Review yesterday once with confirmation. Scheduling and cross-day follow-ups remain opt-in.
+- Refresh a day’s card when a background review finishes. Show the linked review once in the interface and describe the two-week follow-up window accurately.
+- Watch [search and replay](https://bearea.github.io/Glean/?tour=recording&lang=en) and [Daily Echo](https://bearea.github.io/Glean/?tour=echo&lang=en) in English or Simplified Chinese. Both films use fictional material and synthetic English audio.
+
+Back up your library before upgrading. Existing schedules and provider preferences are preserved.
+
 ## 0.1.1
 
 - Choose the library time zone during first setup. Glean suggests the browser’s zone. Daily Echo, chat, date filters and backdated imports use the same calendar across devices.

@@ -61,9 +61,11 @@ const explanations: Record<string, string> = {
 };
 
 export default function Providers({
+  startWithText = false,
   close,
   onError,
 }: {
+  startWithText?: boolean;
   close: () => void;
   onError: (e: unknown) => void;
 }) {
@@ -95,9 +97,9 @@ export default function Providers({
     setNote('');
     setError('');
   }
-  function edit(id: Slot) {
-    if (!overview) return;
-    const value = overview.slots[id];
+  function edit(id: Slot, data = overview) {
+    if (!data) return;
+    const value = data.slots[id];
     setSlot(id);
     setProvider(value.provider || value.choices[0]);
     setBase(value.base_url || 'https://api.openai.com/v1');
@@ -137,6 +139,7 @@ export default function Providers({
       });
       if (abort.signal.aborted) return;
       setOverview(result);
+      if (method === 'GET' && startWithText) edit('text', result);
       Object.assign(installation, result.capabilities);
       if (method !== 'GET') {
         back();
