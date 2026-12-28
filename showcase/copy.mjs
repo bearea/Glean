@@ -1,5 +1,20 @@
 export const copy = {
   en: {
+    agentLabel: 'Agent skills',
+    agentTitle: 'Pick up in a new chat',
+    agentBody:
+      'Give your agent a Glean key to look up decisions and save selected work. Bring your own connectors or files for email, web pages and messages.',
+    saveTask:
+      'Preview a note from this session. Include the retry fix, the tests you ran and anything you left for me to check.',
+    resumeTask:
+      'Find the offline bug in Glean. Read the meeting note and the test results. What still needs my attention?',
+    agentExample: 'Try a sample handoff · fictional records',
+    agentBefore: 'Sunday · Maya agreed to retest. Monday · Codex reported passing unit tests.',
+    includeEmail: 'Include Maya’s email about all 20 notes',
+    agentPending: 'Check with Maya. The unit tests do not cover the train ride.',
+    agentAfter:
+      'Maya confirmed all 20 notes synced after reconnecting. Check release approval next.',
+    agentGuide: 'Connect your library, import screenshots and set up a daily task →',
     title: 'Glean — Self-hosted voice notes with Daily Echo',
     description:
       'Record and search voice notes on your own server. Daily Echo connects meeting decisions to later updates, with links to the original audio and notes.',
@@ -69,6 +84,18 @@ export const copy = {
     retry: 'Playback failed. Try again, or download the audio below.',
   },
   zh: {
+    agentLabel: '智能体技能',
+    agentTitle: '换个会话，接着做',
+    agentBody:
+      '给 Agent 一把 Glean 访问密钥，就能查之前定下的事，存下这次的工作进展。邮件、网页和消息由你提供文件或授权连接器。',
+    saveTask: '把本次修复重试逻辑的改动、跑过的测试和留给我验证的部分整理成一条笔记，先给我看。',
+    resumeTask: '去 Glean 查上次离线丢笔记的问题。对照会议原话和测试记录，我还有什么要跟进？',
+    agentExample: '试试加一封邮件，看看答案怎么变 · 虚构示例',
+    agentBefore: '周日，Maya 答应复测。周一，Codex 记录了单测通过。',
+    includeEmail: '加入 Maya 关于 20 条笔记的邮件',
+    agentPending: '找 Maya 确认复测结果。单测没覆盖火车上断网的情况。',
+    agentAfter: 'Maya 确认重连后 20 条笔记全部同步。接下来查发布审批。',
+    agentGuide: '连接资料库、导入图文和设置每日任务 →',
     title: 'Glean 拾臻 — 自托管语音笔记与每日回响',
     description:
       '用拾臻录音、搜索转写稿、按句回听。每日回响把会议里的决定和后来几天的进展连在一起，随时回到原始录音和笔记。',

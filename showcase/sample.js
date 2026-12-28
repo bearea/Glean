@@ -43,6 +43,11 @@ function action(text, handler) {
   button.addEventListener('click', handler);
   return button;
 }
+function updateEvidence() {
+  byId('agent-result').textContent = byId('agent-email').checked ? c.agentAfter : c.agentPending;
+}
+byId('agent-email').addEventListener('change', updateEvidence);
+
 function localize() {
   const zh = lang === 'zh';
   c = copy[lang];
@@ -50,6 +55,9 @@ function localize() {
   if (!cinema.open) document.title = c.title;
   for (const node of document.querySelectorAll('[data-copy]'))
     node.textContent = c[node.dataset.copy];
+  updateEvidence();
+  byId('agents-guide').href =
+    'https://github.com/bearea/Glean/blob/main/docs/agents' + (zh ? '.zh-CN.md' : '.md');
   language.textContent = zh ? 'English' : '简体中文';
   byId('guide').href =
     'https://github.com/bearea/Glean/blob/main/docs/providers' +

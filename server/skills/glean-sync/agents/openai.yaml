@@ -1,0 +1,6 @@
+interface:
+  display_name: "Glean Sync"
+  short_description: "Preview selected work and messages as dated notes"
+  default_prompt: "Use $glean-sync to preview the approved work from this session. Do not import it yet."
+policy:
+  allow_implicit_invocation: false

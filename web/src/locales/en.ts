@@ -1,5 +1,10 @@
 // Chinese source messages are the catalog keys. Preserve numbered placeholders.
 export const en = {
+  '连接 Codex 或 Claude Code': 'Connect Codex or Claude Code',
+  '在 Agent 所在电脑运行安装命令。先用只读密钥查资料，写入时另开导入权限。':
+    'Run the installer on the agent machine. Start with a read-only key and grant import access separately.',
+  复制安装命令: 'Copy install command',
+  查看技能使用示例: 'See skill examples',
   资料库时区: 'Library time zone',
   '用于日期筛选和每日回响，建库后固定。':
     'Used for date filters and daily Echo. Fixed after setup.',

@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>What happened after the meeting?</strong><br>
-  Glean is an open-source, self-hosted voice notebook. Daily Echo connects decisions to later updates so you can trace each one back to the original recording or note.
+  Glean is an open-source, self-hosted voice notebook. Daily Echo connects decisions to later updates so you can trace each one back to the original recording or note. Pick up the thread in Codex or Claude Code with the same library.
 </p>
 <p align="center">
   <a href="https://github.com/bearea/Glean/releases/latest"><img src="https://img.shields.io/github/v/release/bearea/Glean?label=&amp;logo=github&amp;color=2563eb" alt="Latest release"></a>
@@ -14,6 +14,7 @@
     <a href="https://bearea.github.io/Glean/">Site</a> ·
     <a href="#quick-start">Start</a> ·
     <a href="#daily-echo">Daily Echo</a> ·
+    <a href="#agent-skills">Agent skills</a> ·
     <a href="#on-your-phone">Mobile</a>
   </strong><br>
   <sub><strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></sub>
@@ -28,6 +29,23 @@ On Sunday, Maya agreed to test offline saving. Did it work? Expand **Later updat
 **[Watch · 36s](https://bearea.github.io/Glean/?tour=echo&lang=en)** · [Read the story](https://bearea.github.io/Glean/daily-echo.html) · [Echo settings](docs/providers.md#daily-echo)
 
 Open **Daily Echo** in the sidebar to read existing reviews and check their sources without a key. To create one, choose **Set up text generation**, then **Review yesterday**. Scheduling and cross-day follow-ups are optional and off by default.
+
+## Agent skills
+
+**“Can we ship?”** Codex says the tests passed. Maya’s email confirms all 20 notes synced. Neither tells you who approved the release. Ask Claude Code to show the evidence and name the missing decision.
+
+> In Codex, ask `$glean-sync` to draft a note about a rejected approach, the tests you ran and the checks left open. Approve the import. In a fresh Claude Code chat, ask `/glean-notebook` to find that decision and compare it with the current code.
+
+Install both skills for Codex and Claude Code on your agent machine.
+
+```sh
+npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-notebook glean-sync -y
+```
+
+- **glean-notebook** searches original passages, reads Daily Echo and imports audio, text and illustrated guides. Try “Translate these steps, keep each screenshot under its step and flag missing images.”
+- **glean-sync** previews selected meeting, agent, browser, email, approval and SMS records offline. Use your own exports or authorized connectors and scheduler. Installation grants no source access.
+
+Start with a read-only key in **Settings → Glean access keys**. Grant import permission separately. [Try three sample notes, an illustrated article and two scheduled prompts](docs/agents.md) · [Try the evidence demo](https://bearea.github.io/Glean/#agents)
 
 ## Search and replay
 

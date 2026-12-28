@@ -1,0 +1,4 @@
+interface:
+  display_name: "Glean Notebook"
+  short_description: "Find the original recording, note or follow-up"
+  default_prompt: "Use $glean-notebook to check yesterday’s Daily Echo and cite the sources for each open question."

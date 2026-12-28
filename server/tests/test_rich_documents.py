@@ -36,7 +36,9 @@ def rich_body():
     return "# 图文验证\n\n首段正文。\n\n![趋势图](" + data_image() + ' "变化数据")\n\n末段正文。'
 
 
-def test_illustrated_import_api_retains_original_and_polls_by_stable_id(rich):
+def test_illustrated_import_api_retains_original_and_polls_by_stable_id(
+    rich, tmp_path, monkeypatch
+):
     client, store, app = rich
     prefix = "/api/import/v1"
 
@@ -67,7 +69,37 @@ def test_illustrated_import_api_retains_original_and_polls_by_stable_id(rich):
         "title": "图文验证",
         "import_date": "2026-10-19",
     }
-    raw = archive()
+    from pathlib import Path
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "skills/glean/scripts"))
+    from illustrate import pack
+
+    note = tmp_path / "steps.md"
+    note.write_text('# 验收\n\n首段正文。\n\n![趋势图](images/figure.png "变化数据")\n\n末段正文。')
+    target = tmp_path / "illustrated.zip"
+    images = tmp_path / "images"
+    images.mkdir()
+    with pytest.raises(ValueError):
+        pack(note, target)
+    private = images / "private.png"
+    private.write_bytes(png())
+    figure = images / "figure.png"
+    figure.symlink_to(private)
+    with pytest.raises(ValueError):
+        pack(note, target)
+    figure.unlink()
+    figure.write_bytes(png())
+    assert pack(note, target)["references"] == 1
+    with zipfile.ZipFile(target) as bundle:
+        assert bundle.namelist() == ["document.md", "images/figure.png"]
+    raw = target.read_bytes()
+    target.unlink()
+    pack(note, target)
+    assert target.read_bytes() == raw
+    for bad in ("../private.png", "https://example.com/p.png", "/private.png"):
+        note.write_text(f"![x]({bad})")
+        with pytest.raises(ValueError):
+            pack(note, tmp_path / "other.zip")
     assert client.post(endpoint, params=parameters, content=raw, headers=reader).status_code == 403
     for image_source in ["missing.png", "https://example.com/figure.png"]:
         response = client.post(

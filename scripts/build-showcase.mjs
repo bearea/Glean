@@ -124,6 +124,7 @@ for (const [lang, file] of [
       .replace('href="daily-echo.html"', 'href="daily-echo-zh.html"')
       .replaceAll('lang=en', 'lang=zh')
       .replaceAll('Glean#quick-start', 'Glean/blob/main/README.zh-CN.md#快速开始')
+      .replace('docs/agents.md', 'docs/agents.zh-CN.md')
       .replace('providers.md#daily-echo', 'providers.zh-CN.md#每日回响')
       .replaceAll('Search the transcript', c.search)
       .replace('Loading the sample…', c.loading)

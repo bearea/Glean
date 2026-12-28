@@ -1123,3 +1123,41 @@ html:has(#cinema[open]) {
 #story {
   margin-right: 22px;
 }
+#agents {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.agent-prompts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.agent-prompts article,
+#agents code {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.agent-prompts strong,
+#agents summary,
+#agents-guide {
+  color: var(--blue);
+}
+.agent-prompts p {
+  margin: 8px 0 0;
+}
+#agents summary,
+#agents label {
+  cursor: pointer;
+}
+#agents input {
+  margin-right: 10px;
+  accent-color: var(--blue);
+}
+#agents code {
+  display: block;
+  margin: 20px 0;
+  user-select: all;
+  font-size: 14px;
+}

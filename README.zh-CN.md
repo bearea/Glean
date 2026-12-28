@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>会上说好的事，后来怎么样了？</strong><br>
-  拾臻是一款开源的自托管语音笔记工具。每日回响把当时的决定和后来的进展放在一起，点开就能回听原话。
+  拾臻是一款开源的自托管语音笔记工具。每日回响把当时的决定和后来的进展放在一起，点开就能回听原话。换到 Codex 或 Claude Code，也能沿着同一份资料接着查。
 </p>
 <p align="center">
   <a href="https://github.com/bearea/Glean/releases/latest"><img src="https://img.shields.io/github/v/release/bearea/Glean?label=&amp;logo=github&amp;color=2563eb" alt="最新版本"></a>
@@ -14,6 +14,7 @@
     <a href="https://bearea.github.io/Glean/zh.html">官网</a> ·
     <a href="#快速开始">部署</a> ·
     <a href="#每日回响">每日回响</a> ·
+    <a href="#智能体技能">智能体技能</a> ·
     <a href="#在手机上用拾臻">手机端</a>
   </strong><br>
   <sub><a href="README.md">English</a> &nbsp;·&nbsp; <strong>简体中文</strong></sub>
@@ -28,6 +29,23 @@
 **[观看实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh)** · [图文介绍](https://bearea.github.io/Glean/daily-echo-zh.html) · [回响设置](docs/providers.zh-CN.md#每日回响)
 
 在侧栏打开 **每日回响**，无需密钥就能看已有回响、核对原文。想生成新回响，点 **配置文本模型**，保存后点 **整理昨天**。自动整理和跨日跟进默认关闭，可以分别开启。
+
+## 智能体技能
+
+**「可以发版了吗？」** Codex 的记录说单测过了，Maya 的邮件说 20 条笔记全部同步。谁批准了发布？换到 Claude Code，接着查同一份资料，看看还缺哪条证据。
+
+> 在 Codex 里输入 `$glean-sync`，让它把本次开发为什么放弃一个方案、哪些测试跑过、还有什么没验证整理出来。确认后存入 Glean。下次在 Claude Code 里输入 `/glean-notebook`，让它找回当时的决定，再和现在的代码对照。
+
+在使用 Codex 或 Claude Code 的电脑上，一行安装两个技能。
+
+```sh
+npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-notebook glean-sync -y
+```
+
+- **glean-notebook** 查原文、读每日回响，也能导入录音、文本和图文教程。试着说「把操作步骤翻成中文，截图留在每一步下面，缺图就告诉我」。
+- **glean-sync** 离线预览选中的会议、Agent 工作记录、网页、邮件、审批和短信。资料来自你提供的导出文件或授权连接器，定时任务由你的调度器执行。安装不会读取这些来源。
+
+先到 **设置 → Glean 访问密钥** 创建只读密钥，需要写入时另开导入权限。[用三条示例、图文教程和两个定时任务上手](docs/agents.zh-CN.md) · [试试补入邮件后答案怎么变](https://bearea.github.io/Glean/zh.html#agents)
 
 ## 搜索和回听
 

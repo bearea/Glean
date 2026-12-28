@@ -133,3 +133,21 @@
   color: var(--secondary);
   line-height: 1.8;
 }
+.api-key-skills {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.api-key-skills summary,
+.api-key-skills a {
+  color: var(--blue);
+  cursor: pointer;
+}
+.api-key-skills code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+  user-select: all;
+}
+.api-key-skills a {
+  margin-left: 12px;
+}

@@ -272,6 +272,16 @@ async function showcase(locale, mobile) {
     shareImage,
     'https://bearea.github.io/Glean/echo-share-' + (mobile ? 'zh' : 'en') + '.png',
   );
+  await page.locator('.agent-example summary').click();
+  const answer = page.locator('#agent-result');
+  assert(!(await answer.innerText()).includes('20'));
+  await page.locator('#agent-email').check();
+  assert((await answer.innerText()).includes('20'));
+  assert(
+    (await page.locator('#agents-guide').getAttribute('href')).endsWith(
+      mobile ? 'agents.zh-CN.md' : 'agents.md',
+    ),
+  );
   await page.locator('#quote').click();
   await mediaAt(page.locator('#recording'), 10.93, 14.77);
   await page.locator('#quote').click();

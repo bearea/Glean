@@ -41,6 +41,7 @@
       </a>
       <nav>
         <a class="wide" href="#demo" data-copy="demoLabel">Interactive demo</a>
+        <a class="wide" href="#agents" data-copy="agentLabel"></a>
         <a class="wide" href="#videos" data-copy="movies">Videos</a>
         <a href="zh.html" lang="zh-CN" id="language">简体中文</a>
         <a class="install" id="install" href="https://github.com/bearea/Glean#quick-start">
@@ -215,6 +216,38 @@
         <a id="portrait" href="?tour=echo&amp;lang=en&amp;view=phone"
           ><span data-copy="mobileLabel"></span> · 0:36 ↗</a
         >
+      </section>
+      <section id="agents" class="host" aria-labelledby="agent-heading">
+        <p class="eyebrow">Codex · Claude Code</p>
+        <h2 id="agent-heading" data-copy="agentTitle"></h2>
+        <p data-copy="agentBody"></p>
+        <div class="agent-prompts">
+          <article>
+            <strong>Codex · $glean-sync</strong>
+            <p data-copy="saveTask"></p>
+          </article>
+          <article>
+            <strong>Claude Code · /glean-notebook</strong>
+            <p data-copy="resumeTask"></p>
+          </article>
+        </div>
+        <details class="agent-example">
+          <summary data-copy="agentExample"></summary>
+          <p data-copy="agentBefore"></p>
+          <label
+            ><input type="checkbox" id="agent-email" /><span data-copy="includeEmail"></span
+          ></label>
+          <p aria-live="polite" id="agent-result" data-copy="agentAfter"></p>
+        </details>
+        <code
+          >npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-notebook
+          glean-sync -y</code
+        >
+        <a
+          id="agents-guide"
+          href="https://github.com/bearea/Glean/blob/main/docs/agents.md"
+          data-copy="agentGuide"
+        ></a>
       </section>
       <section class="host">
         <p class="eyebrow" data-copy="licenseLabel"></p>

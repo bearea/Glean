@@ -302,6 +302,42 @@ def test_skill_real_http_import_and_cli(imported, tmp_path):
         env_title["GLEAN_CLI_KEY"] = client.key
         env_title["GLEAN_CLI_URL"] = client.base
         script_title = Path(__file__).resolve().parents[1] / "skills/glean/scripts/glean.py"
+        sync = [
+            sys.executable,
+            str(script_title.with_name("sync.py")),
+            "-",
+            "--source",
+            "email",
+            "--apply",
+            "--wait",
+        ]
+        event = dict(
+            source="email",
+            id="release-1",
+            date="2025-05-05",
+            title="Test result",
+            text="今天讨论交付。All twenty notes synced after the offline test.",
+        )
+
+        def deliver(value, env=env_title):
+            return subprocess.run(
+                sync, input=json.dumps(value), text=True, env=env, capture_output=True, timeout=15
+            )
+
+        readonly = key(c, ["knowledge:read"])
+        blocked = deliver(event, env_title | {"GLEAN_CLI_KEY": readonly["Authorization"][7:]})
+        assert blocked.returncode == 1 and "imports_capability_required" in blocked.stderr
+        first = deliver(event)
+        assert first.returncode == 0, first.stderr
+        receipt = json.loads(first.stdout)
+        assert receipt["complete"] and "twenty" not in first.stdout
+        assert json.loads(deliver(event).stdout)["recording_id"] == receipt["recording_id"]
+        assert client.import_status(receipt["recording_id"])["import_date"] == event["date"]
+        conflict = deliver(event | {"text": "New result"})
+        assert conflict.returncode == 1 and "import_conflict" in conflict.stderr
+        scope = client.open_scope(recording_ids=[receipt["recording_id"]])
+        found = client.search(scope["scope_id"], "twenty")
+        assert "twenty" in json.dumps(found)
         renamed_cli = subprocess.run(
             [
                 sys.executable,

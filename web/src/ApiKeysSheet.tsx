@@ -163,6 +163,27 @@ export default function ApiKeysSheet({
                   '授权命令行和其他工具访问 Glean。默认可读取资料和每日回响，允许导入后还可写入资料。第三方服务的密钥请在「模型与服务」中设置。',
                 )}
               </p>
+              <details className="api-key-skills">
+                <summary>{tr('连接 Codex 或 Claude Code')}</summary>
+                <p>
+                  {tr('在 Agent 所在电脑运行安装命令。先用只读密钥查资料，写入时另开导入权限。')}
+                </p>
+                <code>
+                  npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill
+                  glean-notebook glean-sync -y
+                </code>
+                <CopyTextButton
+                  text="npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-notebook glean-sync -y"
+                  label={tr('复制安装命令')}
+                />
+                <a
+                  href={`https://github.com/bearea/Glean/blob/main/docs/agents${uiLocale === 'zh-CN' ? '.zh-CN' : ''}.md`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {tr('查看技能使用示例')}
+                </a>
+              </details>
             </div>
             {created ? (
               <div className="api-key-created">

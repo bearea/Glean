@@ -1,0 +1,3 @@
+{"source":"meeting","id":"demo-beta-plan","date":"2025-05-04","title":"Why the beta moved","text":"Two people lost notes offline. Maya will retest by Monday noon. Hold the release until the result is known."}
+{"source":"codex","id":"demo-beta-change","date":"2025-05-05","title":"Retry offline saves","text":"The retry change passed unit tests. Nobody has confirmed the train scenario yet."}
+{"source":"email","id":"demo-beta-result","date":"2025-05-05","title":"Maya’s offline test","text":"Maya saved 20 notes offline and reconnected. All 20 synced. No release approval was mentioned."}
