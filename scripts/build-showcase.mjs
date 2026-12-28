@@ -121,6 +121,7 @@ for (const [lang, file] of [
         'href="zh.html" lang="zh-CN" id="language">简体中文',
         'href="./" lang="en" id="language">English',
       )
+      .replace('href="daily-echo.html"', 'href="daily-echo-zh.html"')
       .replaceAll('lang=en', 'lang=zh')
       .replaceAll('Glean#quick-start', 'Glean/blob/main/README.zh-CN.md#快速开始')
       .replace('providers.md#daily-echo', 'providers.zh-CN.md#每日回响')
@@ -130,12 +131,65 @@ for (const [lang, file] of [
   assert(html.includes(c.watch) && html.includes(c.hero) && !html.includes('{{'));
   await writeFile(new URL(file, output), html);
 }
+// Publish the short source excerpt separately so reading the article never loads a film.
+execFileSync('ffmpeg', [
+  '-nostdin',
+  '-loglevel',
+  'error',
+  '-y',
+  '-ss',
+  String(quote.start),
+  '-t',
+  String(quote.end - quote.start),
+  '-i',
+  fileURLToPath(sound),
+  '-map_metadata',
+  '-1',
+  '-b:a',
+  '64k',
+  fileURLToPath(new URL('promise.mp3', output)),
+]);
+const storyTemplate = await readFile(new URL('showcase/story.html', root), 'utf8');
+const storyFiles = ['daily-echo.html', 'daily-echo-zh.html'];
+for (const [index, file] of storyFiles.entries()) {
+  const zh = index === 1;
+  const lang = zh ? 'zh' : 'en';
+  const article = await readFile(new URL(`showcase/story-${lang}.html`, root), 'utf8');
+  const title = article
+    .replaceAll(/<\/?span>/g, '')
+    .match(/<h1>([\s\S]*?)<\/h1>/)?.[1]
+    .trim()
+    .replace(/\s+/g, ' ');
+  const fields = {
+    article,
+    title,
+    base,
+    lang,
+    url: base + file,
+    language: zh ? 'zh-CN' : 'en',
+    home: zh ? 'zh.html' : './',
+    other: storyFiles[1 - index],
+    demo: copy[lang].demoLabel,
+    alternate: zh ? 'en' : 'zh-CN',
+    switcher: zh ? 'English' : '简体中文',
+    date: zh ? '2026 年 12 月 28 日' : 'December 28, 2026',
+    summary: zh
+      ? '周日说好再测一次，周一有了结果。看看 Glean 如何把原话和测试记录放在一起。'
+      : 'A Sunday voice note and a Monday test log. How Glean keeps a decision, its outcome and the original recording together.',
+  };
+  const page = storyTemplate.replace(/{{(\w+)}}/g, (_, key) => {
+    assert(fields[key], key);
+    return fields[key];
+  });
+  assert(!page.includes('{{') && !page.includes('.mp4'));
+  await writeFile(new URL(file, output), page);
+}
 await writeFile(
   new URL('sitemap.xml', output),
   `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}</loc></url><url><loc>${base}zh.html</loc></url></urlset>`,
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', 'zh.html', ...storyFiles].map((file) => `<url><loc>${base}${file}</loc></url>`).join('')}</urlset>`,
 );
-for (const name of ['copy.mjs', 'sample.css', 'sample.js']) {
+for (const name of ['copy.mjs', 'sample.css', 'sample.js', 'story.css']) {
   await copyFile(new URL('showcase/' + name, root), new URL(name, output));
 }
 await copyFile(new URL('web/src/tokens.css', root), new URL('tokens.css', output));
@@ -147,7 +201,12 @@ await copyFile(
 // Keep this list explicit so an unrelated file in docs/assets never goes live by accident.
 const images = ['social.png', 'sample.png', 'echo-share-en.png', 'echo-share-zh.png'];
 for (const lang of ['en', 'zh']) {
-  images.push(`search-${lang}.gif`);
+  images.push(
+    `search-${lang}.gif`,
+    `echo-${lang}.gif`,
+    `replay-${lang}.gif`,
+    `phones-${lang}.webp`,
+  );
   for (const view of [
     'desktop',
     'daily-echo',
@@ -168,7 +227,15 @@ await copyFile(sound, new URL('release.mp3', output));
 await writeFile(new URL('sample.json', output), JSON.stringify({ cues, duration, peaks }));
 
 // A typo in a Pages link should fail the build before it reaches GitHub's image cache.
-const media = new Set([...images, 'zh.html', 'squirrel.svg', 'release.mp3', 'release.vtt']);
+const media = new Set([
+  ...images,
+  ...storyFiles,
+  'promise.mp3',
+  'zh.html',
+  'squirrel.svg',
+  'release.mp3',
+  'release.vtt',
+]);
 for (const doc of [
   'README.md',
   'README.zh-CN.md',

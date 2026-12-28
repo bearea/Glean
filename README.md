@@ -25,7 +25,7 @@ On Sunday, Maya agreed to test offline saving. Did it work? Expand **Later updat
 
 <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=en"><img src="https://bearea.github.io/Glean/daily-echo-en.png" width="1440" height="864" alt="Sunday’s plan and Monday’s test result"></a>
 
-**[Watch · 36s](https://bearea.github.io/Glean/?tour=echo&lang=en)** · [Echo settings](docs/providers.md#daily-echo)
+**[Watch · 36s](https://bearea.github.io/Glean/?tour=echo&lang=en)** · [Read the story](https://bearea.github.io/Glean/daily-echo.html) · [Echo settings](docs/providers.md#daily-echo)
 
 Open **Daily Echo** in the sidebar to read existing reviews and check their sources without a key. To create one, choose **Set up text generation**, then **Review yesterday**. Scheduling and cross-day follow-ups are optional and off by default.
 

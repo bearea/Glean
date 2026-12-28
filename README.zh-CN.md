@@ -25,7 +25,7 @@
 
 <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=zh"><img src="https://bearea.github.io/Glean/daily-echo-zh.png" width="1440" height="864" alt="周日的计划和周一的验证结果"></a>
 
-**[观看实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh)** · [回响设置](docs/providers.zh-CN.md#每日回响)
+**[观看实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh)** · [图文介绍](https://bearea.github.io/Glean/daily-echo-zh.html) · [回响设置](docs/providers.zh-CN.md#每日回响)
 
 在侧栏打开 **每日回响**，无需密钥就能看已有回响、核对原文。想生成新回响，点 **配置文本模型**，保存后点 **整理昨天**。自动整理和跨日跟进默认关闭，可以分别开启。
 

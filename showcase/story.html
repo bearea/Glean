@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="{{language}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>{{title}} · Glean</title>
+    <meta name="description" content="{{summary}}" />
+    <link rel="canonical" href="{{url}}" />
+    <link rel="alternate" hreflang="en" href="{{base}}daily-echo.html" />
+    <link rel="alternate" hreflang="zh-CN" href="{{base}}daily-echo-zh.html" />
+    <link rel="alternate" hreflang="x-default" href="{{base}}daily-echo.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Glean" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{summary}}" />
+    <meta property="og:url" content="{{url}}" />
+    <meta property="og:image" content="{{base}}echo-share-{{lang}}.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="squirrel.svg" />
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="story.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="{{home}}"
+        ><img src="squirrel.svg" width="36" height="36" alt="" />Glean</a
+      >
+      <nav>
+        <a href="{{home}}#demo">{{demo}}</a
+        ><a href="{{other}}" lang="{{alternate}}">{{switcher}}</a>
+      </nav>
+    </header>
+    <main>
+      <article>
+        <div class="byline">
+          <a href="https://github.com/bearea">bearea</a> ·
+          <time datetime="2026-12-28">{{date}}</time>
+        </div>
+        {{article}}
+      </article>
+    </main>
+    <footer>
+      <a href="{{home}}">← Glean</a> <a href="https://github.com/bearea/Glean">GitHub ↗</a>
+    </footer>
+  </body>
+</html>

@@ -22,6 +22,7 @@ export const copy = {
     setupBody:
       'Record, import captions, search and replay without an API key. Connect a text model to generate Daily Echo. You choose which notes to include and whether to track later updates.',
     start: 'Quick start',
+    story: 'How Daily Echo works',
     movies: 'Videos',
     demoLabel: 'Interactive demo',
     mobileLabel: 'Phone walkthrough',
@@ -90,6 +91,7 @@ export const copy = {
     setupBody:
       '录音、导入字幕、搜索和回听无需 API 密钥。接入文本模型就能生成每日回响。你可以选择哪些笔记参与整理，也可以单独开启跨日跟进。',
     start: '快速开始',
+    story: '每日回响的设计',
     movies: '视频演示',
     demoLabel: '交互体验',
     mobileLabel: '手机竖屏演示',

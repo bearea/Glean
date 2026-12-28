@@ -1014,6 +1014,7 @@ html:has(#cinema[open]) {
 }
 .echo summary,
 .echo details a,
+#story,
 #portrait {
   color: var(--blue);
   font-size: 15px;
@@ -1030,6 +1031,7 @@ html:has(#cinema[open]) {
   margin-top: 18px;
   text-align: center;
 }
+#story,
 #portrait {
   display: inline-block;
   margin-top: 20px;
@@ -1116,4 +1118,8 @@ html:has(#cinema[open]) {
     gap: 6px;
     font-size: 13px;
   }
+}
+
+#story {
+  margin-right: 22px;
 }

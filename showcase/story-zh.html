@@ -1,0 +1,96 @@
+<h1>我给开源语音笔记 Glean 加了一栏，<span>专门放「后来呢？」</span></h1>
+<p>“周一中午前，Maya 会再测一次。”</p>
+<p>
+  周三再翻到这句，我只想知道一件事。<strong>到底测过没有？</strong>
+  把周日那段录音听十遍也没用，测试是周一做的。
+</p>
+<p>
+  我给 Glean
+  做了个「每日回响」。下面是一个虚构的发版例子。看动图里的日期。打开的是周日的回顾，展开「后来的消息」，就能看到周一的测试结果。
+</p>
+<figure>
+  <a href="echo-zh.gif"
+    ><picture
+      ><source media="(prefers-reduced-motion: reduce)" srcset="daily-echo-zh.png" />
+      <img
+        src="echo-zh.gif"
+        width="720"
+        height="432"
+        alt="周日回顾里的待办、周一的测试结果和原始记录" /></picture
+  ></a>
+  <figcaption>
+    从「后来的消息」点进周一的测试记录。
+    <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=zh">完整演示 · 36 秒 ↗</a>
+  </figcaption>
+</figure>
+<h2>为什么要把周一的事放回周日？</h2>
+<p>
+  两位用户坐火车时断了网，丢了笔记。团队把测试版从周五推迟到周二，约好再测一遍。听听录音里说的是哪天、谁来测。
+</p>
+<figure class="voice">
+  <figcaption>周日的录音 · 英文合成语音 · 4 秒</figcaption>
+  <blockquote lang="en">“Maya will test the fix by noon on Monday.”</blockquote>
+  <audio
+    controls
+    preload="metadata"
+    aria-label="周日的录音 · 英文合成语音 · 4 秒"
+    src="promise.mp3"
+  ></audio>
+</figure>
+<p>周一，Maya 断网存了 20 条笔记，再联网，20 条都同步了。</p>
+<p>
+  如果只把原来的待办打个勾，我还得自己去翻测试记录，才能知道她到底测了什么。现在点开「后来的消息」，能同时看到原来那句话、这次的结果，还能顺着「查看依据回响」翻回周一。这样我也不会误以为周日决定延期时，测试就已经通过了。
+</p>
+<figure>
+  <a href="phones-zh.webp"
+    ><picture
+      ><img
+        src="phones-zh.webp"
+        width="1140"
+        height="818"
+        alt="手机上录音、按句回听和每日回响的三张截图"
+        loading="lazy" /></picture
+  ></a>
+  <figcaption>
+    手机上也能看到原待办和测试结果。
+    <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=zh&amp;view=phone"
+      >竖屏演示 · 36 秒 ↗</a
+    >
+  </figcaption>
+</figure>
+<h2>再往前找一句</h2>
+<p>
+  还有个细节，录音里说的是断网时丢了笔记，还是恢复联网时丢的？<a
+    href="https://bearea.github.io/Glean/zh.html#demo"
+    >打开这段录音</a
+  >，搜「断网」，点 00:06 就能听到原话。再搜 Maya，就跳到了刚才那句安排。
+</p>
+<figure>
+  <a href="replay-zh.gif"
+    ><picture
+      ><source media="(prefers-reduced-motion: reduce)" srcset="desktop-zh.png" />
+      <img
+        src="replay-zh.gif"
+        width="700"
+        height="357"
+        alt="搜索「断网」，再点 00:06 回听"
+        loading="lazy" /></picture
+  ></a>
+  <figcaption>
+    点时间戳，就能听到那一句。
+    <a href="https://bearea.github.io/Glean/?tour=recording&amp;lang=zh">搜索与回听 · 20 秒 ↗</a>
+  </figcaption>
+</figure>
+<p>
+  这个例子用的是合成英语录音和预先写好的模型回复。你可以拿自己的录音配一份 SRT 或 WebVTT
+  字幕试试，搜索和按句回听都不用密钥。自动转写要接语音服务，生成回响要配文本模型，跨日跟进需要单独开启。用了外部服务，相应的内容就会发给服务商。
+</p>
+<p>
+  <a href="https://github.com/bearea/Glean/blob/main/README.zh-CN.md"
+    >Glean 源码和 Docker 部署说明</a
+  >
+  · 单人自托管 · Apache-2.0
+</p>
+<p>
+  还有个问题我没想好。你们开会说了“下周再看”，后来这事就算了，会特地补一句“不做了”吗？如果没人写，过多久以后你就不想再看到它了？
+</p>

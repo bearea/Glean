@@ -62,6 +62,7 @@ function localize() {
   byId('install').href =
     'https://github.com/bearea/Glean' +
     (zh ? '/blob/main/README.zh-CN.md#快速开始' : '#quick-start');
+  byId('story').href = zh ? 'daily-echo-zh.html' : 'daily-echo.html';
   byId('portrait').href = tourURL('echo', 'phone');
   for (const link of tourLinks) link.href = tourURL(link.dataset.tour);
   byId('movie-close').setAttribute('aria-label', c.close);

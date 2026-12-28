@@ -1,0 +1,110 @@
+<h1>I built a voice notebook that lets Monday answer Sunday’s meeting notes</h1>
+<p>“Maya will test the fix by noon on Monday.”</p>
+<p>
+  Imagine it’s Wednesday. You want to know if the fix worked. You could replay Sunday’s meeting a
+  dozen times and never hear the answer.
+</p>
+<p>
+  I built <strong>Daily Echo</strong> for Glean, my open-source voice notebook. Watch the dates in
+  this fictional release review. You’re still looking at Sunday when Monday’s test result appears.
+</p>
+<figure>
+  <a href="echo-en.gif"
+    ><picture
+      ><source media="(prefers-reduced-motion: reduce)" srcset="daily-echo-en.png" />
+      <img
+        src="echo-en.gif"
+        width="720"
+        height="432"
+        alt="Sunday’s promise, Monday’s result and the original test log" /></picture
+  ></a>
+  <figcaption>
+    Open Monday’s test log from Sunday’s review.
+    <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=en">Full video · 36s ↗</a>
+  </figcaption>
+</figure>
+<h2>A checkbox loses the part I care about</h2>
+<p>
+  Two people lost notes on a train when their connection dropped. The team moved the beta from
+  Friday to Tuesday. Here’s the exact promise in Sunday’s recording.
+</p>
+<figure class="voice">
+  <figcaption>Sunday’s recording · Synthetic voice · 4 seconds</figcaption>
+  <blockquote lang="en">“Maya will test the fix by noon on Monday.”</blockquote>
+  <audio
+    controls
+    preload="metadata"
+    aria-label="Sunday’s recording · Synthetic voice · 4 seconds"
+    src="promise.mp3"
+  ></audio>
+</figure>
+<p>On Monday, Maya saved 20 notes offline, reconnected and counted them. All 20 synced.</p>
+<p>
+  A checked box would tell me Maya ran the test. I’d still go looking for the count. And if I
+  rewrote Sunday’s summary to include the count, it would sound like the team knew the fix worked
+  when they postponed the release.
+</p>
+<p>
+  So I kept the original line and put the result under <strong>Later updates</strong>, with a link
+  back to Monday’s test log. You can see both dates on one phone screen.
+</p>
+<figure>
+  <a href="phones-en.webp"
+    ><picture
+      ><img
+        src="phones-en.webp"
+        width="1140"
+        height="818"
+        alt="Recording, replay and Daily Echo on a phone"
+        loading="lazy" /></picture
+  ></a>
+  <figcaption>
+    The original task and the result fit on one phone screen.
+    <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=en&amp;view=phone"
+      >Phone video · 36s ↗</a
+    >
+  </figcaption>
+</figure>
+<h2>How far back should the app look?</h2>
+<p>
+  With cross-day follow-ups enabled, Glean checks a new review against open items from the previous
+  seven days. It revisits days eight through fourteen at most once a week. That works for a Monday
+  test. I wouldn’t count on it for a decision due next quarter.
+</p>
+<h2>Check the sentence before the promise</h2>
+<p>
+  <a href="https://bearea.github.io/Glean/#demo">Try the recording</a>. Search for
+  <strong>offline</strong> and press 00:06. You’ll hear what happened on the train. Search for
+  <strong>Maya</strong> to hear who took the next step. Both searches run in your browser.
+</p>
+<figure>
+  <a href="replay-en.gif"
+    ><picture
+      ><source media="(prefers-reduced-motion: reduce)" srcset="desktop-en.png" />
+      <img
+        src="replay-en.gif"
+        width="700"
+        height="357"
+        alt="Searching for offline and replaying the match at 00:06"
+        loading="lazy" /></picture
+  ></a>
+  <figcaption>
+    Select the timestamp to hear the line.
+    <a href="https://bearea.github.io/Glean/?tour=recording&amp;lang=en">Replay video · 20s ↗</a>
+  </figcaption>
+</figure>
+<p>
+  The example uses synthetic speech and scripted model responses. To try your own audio, import a
+  timed SRT or WebVTT transcript. Search and replay work without a key. Automatic transcription
+  needs a speech provider, and generating reviews needs a text model. If you choose an external
+  provider, it receives the relevant material.
+</p>
+<p>
+  <a href="https://github.com/bearea/Glean">Glean is on GitHub</a> under Apache 2.0. It’s a
+  single-user app you can run with Docker Compose.
+</p>
+<p>
+  What do you do with a “let’s revisit this next week” that quietly stops mattering? I’m curious how
+  long you’d want it to keep showing up.
+</p>
+<p><em>I used AI to help draft this post.</em></p>
