@@ -1,4 +1,4 @@
-// Export only the fictional recording, viewer and curated films. No account or server data.
+// Export only the fictional recording, viewer, selected documentation images and films.
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -72,16 +72,29 @@ await copyFile(
   new URL('web/public/brand-shizhen-squirrel-themed.svg', root),
   new URL('squirrel.svg', output),
 );
-await copyFile(new URL('docs/assets/social.png', root), new URL('social.png', output));
+// GitHub can cache these Pages images through its image proxy.
+// Keep this list explicit so an unrelated file in docs/assets never goes live by accident.
+const images = ['social.png', 'sample.png'];
+for (const lang of ['en', 'zh']) {
+  images.push(`search-${lang}.gif`);
+  for (const view of [
+    'desktop',
+    'daily-echo',
+    'mobile',
+    'mobile-library',
+    'mobile-echo',
+    'mobile-overview',
+    'providers',
+  ]) {
+    images.push(`${view}-${lang}.png`);
+  }
+}
+for (const name of images) {
+  await copyFile(new URL('docs/assets/' + name, root), new URL(name, output));
+}
 await copyFile(captions, new URL('release.vtt', output));
 await copyFile(sound, new URL('release.mp3', output));
 await writeFile(new URL('sample.json', output), JSON.stringify({ cues, duration, peaks }));
-for (const lang of ['en', 'zh']) {
-  for (const poster of ['desktop', 'daily-echo', 'mobile-echo']) {
-    const name = poster + '-' + lang + '.png';
-    await copyFile(new URL('docs/assets/' + name, root), new URL(name, output));
-  }
-}
 
 const [option, source] = process.argv.slice(2);
 if (option) {
