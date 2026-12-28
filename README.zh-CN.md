@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>会上说好的事，后来怎么样了？</strong><br>
-  拾臻是一款开源的自托管语音笔记工具。每日回响把当时的决定和后来的进展放在一起，点开就能回听原话。换到 Codex 或 Claude Code，也能沿着同一份资料接着查。
+  拾臻是一款自托管的语音笔记工具。搜一句话，回听当时的录音，再从每日回响里看后续进展。Codex 和 Claude Code 也能用这份资料接着做。
 </p>
 <p align="center">
   <a href="https://github.com/bearea/Glean/releases/latest"><img src="https://img.shields.io/github/v/release/bearea/Glean?label=&amp;logo=github&amp;color=2563eb" alt="最新版本"></a>
@@ -10,14 +10,15 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/bearea/Glean?label=&amp;color=475569" alt="Apache-2.0 许可证"></a>
 </p>
 <p align="center">
-  <strong>
-    <a href="https://bearea.github.io/Glean/zh.html">官网</a> ·
-    <a href="#快速开始">部署</a> ·
-    <a href="#每日回响">每日回响</a> ·
-    <a href="#智能体技能">智能体技能</a> ·
-    <a href="#在手机上用拾臻">手机端</a>
-  </strong><br>
-  <sub><a href="README.md">English</a> &nbsp;·&nbsp; <strong>简体中文</strong></sub>
+  <a href="README.md">English</a> &nbsp;·&nbsp; <strong>简体中文</strong>
+</p>
+<p align="center">
+  <a href="https://bearea.github.io/Glean/zh.html">官网</a> ·
+  <a href="#每日回响">每日回响</a> ·
+  <a href="https://bearea.github.io/Glean/zh.html#demo">在线体验</a> ·
+  <a href="#在手机上用拾臻">手机端</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#智能体技能">Agent 技能</a>
 </p>
 
 ## 每日回响
@@ -29,23 +30,6 @@
 **[观看实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh)** · [图文介绍](https://bearea.github.io/Glean/daily-echo-zh.html) · [回响设置](docs/providers.zh-CN.md#每日回响)
 
 在侧栏打开 **每日回响**，无需密钥就能看已有回响、核对原文。想生成新回响，点 **配置文本模型**，保存后点 **整理昨天**。自动整理和跨日跟进默认关闭，可以分别开启。
-
-## 智能体技能
-
-**「可以发版了吗？」** Codex 的记录说单测过了，Maya 的邮件说 20 条笔记全部同步。谁批准了发布？换到 Claude Code，接着查同一份资料，看看还缺哪条证据。
-
-> 在 Codex 里输入 `$glean-sync`，让它把本次开发为什么放弃一个方案、哪些测试跑过、还有什么没验证整理出来。确认后存入 Glean。下次在 Claude Code 里输入 `/glean-notebook`，让它找回当时的决定，再和现在的代码对照。
-
-在使用 Codex 或 Claude Code 的电脑上，一行安装两个技能。
-
-```sh
-npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-notebook glean-sync -y
-```
-
-- **glean-notebook** 查原文、读每日回响，也能导入录音、文本和图文教程。试着说「把操作步骤翻成中文，截图留在每一步下面，缺图就告诉我」。
-- **glean-sync** 离线预览选中的会议、Agent 工作记录、网页、邮件、审批和短信。资料来自你提供的导出文件或授权连接器，定时任务由你的调度器执行。安装不会读取这些来源。
-
-先到 **设置 → Glean 访问密钥** 创建只读密钥，需要写入时另开导入权限。[用三条示例、图文教程和两个定时任务上手](docs/agents.zh-CN.md) · [试试补入邮件后答案怎么变](https://bearea.github.io/Glean/zh.html#agents)
 
 ## 搜索和回听
 
@@ -72,9 +56,23 @@ npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-note
 
 </details>
 
+## 能做什么
+
+| 想做的事 | 需要准备 |
+| --- | --- |
+| 录音、暂停、继续和回放 | 允许浏览器使用麦克风 |
+| 搜索文字稿，按句回听 | SRT 或 WebVTT 时间轴字幕，或语音转写服务 |
+| 整理文本、Markdown、HTML、DOCX 和图文资料 | 在资料库中用文件夹归类 |
+| 生成纪要、待办、思维导图和每日回响 | 文本模型 |
+| 理解文档里的图片 | 视觉模型 |
+| 转写音频文件 | OpenAI 兼容的转写接口或豆包 |
+| 实时转写或在文件转写时匹配声纹 | 豆包，录入声纹须本人同意 |
+
+[桌面端](https://bearea.github.io/Glean/desktop-zh.png) · [模型设置](https://bearea.github.io/Glean/providers-zh.png)
+
 ## 快速开始
 
-安装 Docker 和 Docker Compose v2.24 或更高版本后，在本机运行以下命令。
+安装 Git、Docker 和 Docker Compose v2.24 或更高版本后，在本机运行以下命令。
 
 ```sh
 git clone https://github.com/bearea/Glean.git
@@ -102,20 +100,27 @@ docker compose up -d --build --wait
 
 </details>
 
-## 能做什么
+## 智能体技能
 
-### 无需 API Key
+Glean 跑起来后，在使用 Codex 或 Claude Code 的电脑上安装这两个 Skill。需要 Python 3.12 和带 npx 的 Node.js。只用一个 Agent 时，`-a` 后面只留它的名字。
 
-- **录音与回放**　支持暂停、继续和回听，未同步的音频可以在同一设备上恢复。
-- **整理资料**　导入音频、带时间轴的字幕、纯文本、Markdown、HTML、DOCX 或图文压缩包。用文件夹归类，给已有的说话人标签改名。
-- **核对原文**　搜索文字稿，按时间戳回听，查看引用时的版本，或沿着回响的链接查看不同日期的进展。
+```sh
+npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-notebook glean-sync -y
+```
 
-### 按需接入模型
+在 **设置 → Glean 访问密钥** 创建只读密钥，[连接资料库](docs/agents.zh-CN.md#连接自己的-glean) 后新开会话。需要写入时，给导入任务单独配一把有导入权限的密钥。
 
-- **语音转写**　文件可以交给 OpenAI 兼容接口或豆包转写。豆包还支持实时转写和语音输入。经本人同意录入声纹后，可以在豆包文件转写时匹配姓名。
-- **问答与回顾**　选中多份资料提问，生成纪要、待办、决策、思维导图或每日回响。接入视觉模型后，还能理解文档中的图片。
+**在 Codex 里**，让它记下这次改代码时做的取舍。
 
-[桌面端](https://bearea.github.io/Glean/desktop-zh.png) · [模型设置](https://bearea.github.io/Glean/providers-zh.png)
+> $glean-sync 帮我记一下，这次为什么没把整个图片目录一起上传？把实际跑过的测试和没验证的地方也带上。存之前给我看一眼。
+
+**确认写入后，换到 Claude Code**，从同一个资料库接着查。
+
+> /glean-notebook 去 Glean 找上次讨论图片上传的记录，对照现在 private.png 那个测试，看看如果把整个目录传上去会出什么问题。
+
+还可以把教程和原图一起存进去，查昨天回响里的原话，或定时整理选中的邮件、网页、审批单和短信。资料由你导出或通过已授权的连接器提供，定时任务在你自己的调度器里运行。安装技能不会获得这些账号的访问权限。
+
+[用三条样例上手](docs/agents.zh-CN.md) · [导入图文](docs/agents.zh-CN.md#把图文教程连同原图一起存进去) · [定时任务示例](docs/agents.zh-CN.md#定时任务只接你选的来源) · [交互演示](https://bearea.github.io/Glean/zh.html#agents)
 
 ## 选择自己的模型服务
 

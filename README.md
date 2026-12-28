@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>What happened after the meeting?</strong><br>
-  Glean is an open-source, self-hosted voice notebook. Daily Echo connects decisions to later updates so you can trace each one back to the original recording or note. Pick up the thread in Codex or Claude Code with the same library.
+  Glean is a self-hosted voice notebook. Find a line in a recording, hear the original words and use Daily Echo to see what happened next. Codex and Claude Code can work from the same notes.
 </p>
 <p align="center">
   <a href="https://github.com/bearea/Glean/releases/latest"><img src="https://img.shields.io/github/v/release/bearea/Glean?label=&amp;logo=github&amp;color=2563eb" alt="Latest release"></a>
@@ -10,14 +10,15 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/bearea/Glean?label=&amp;color=475569" alt="Apache-2.0 license"></a>
 </p>
 <p align="center">
-  <strong>
-    <a href="https://bearea.github.io/Glean/">Site</a> ·
-    <a href="#quick-start">Start</a> ·
-    <a href="#daily-echo">Daily Echo</a> ·
-    <a href="#agent-skills">Agent skills</a> ·
-    <a href="#on-your-phone">Mobile</a>
-  </strong><br>
-  <sub><strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></sub>
+  <strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a>
+</p>
+<p align="center">
+  <a href="https://bearea.github.io/Glean/">Website</a> ·
+  <a href="#daily-echo">Daily Echo</a> ·
+  <a href="https://bearea.github.io/Glean/#demo">Live demo</a> ·
+  <a href="#on-your-phone">Mobile</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#agent-skills">Agent skills</a>
 </p>
 
 ## Daily Echo
@@ -29,23 +30,6 @@ On Sunday, Maya agreed to test offline saving. Did it work? Expand **Later updat
 **[Watch · 36s](https://bearea.github.io/Glean/?tour=echo&lang=en)** · [Read the story](https://bearea.github.io/Glean/daily-echo.html) · [Echo settings](docs/providers.md#daily-echo)
 
 Open **Daily Echo** in the sidebar to read existing reviews and check their sources without a key. To create one, choose **Set up text generation**, then **Review yesterday**. Scheduling and cross-day follow-ups are optional and off by default.
-
-## Agent skills
-
-**“Can we ship?”** Codex says the tests passed. Maya’s email confirms all 20 notes synced. Neither tells you who approved the release. Ask Claude Code to show the evidence and name the missing decision.
-
-> In Codex, ask `$glean-sync` to draft a note about a rejected approach, the tests you ran and the checks left open. Approve the import. In a fresh Claude Code chat, ask `/glean-notebook` to find that decision and compare it with the current code.
-
-Install both skills for Codex and Claude Code on your agent machine.
-
-```sh
-npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-notebook glean-sync -y
-```
-
-- **glean-notebook** searches original passages, reads Daily Echo and imports audio, text and illustrated guides. Try “Translate these steps, keep each screenshot under its step and flag missing images.”
-- **glean-sync** previews selected meeting, agent, browser, email, approval and SMS records offline. Use your own exports or authorized connectors and scheduler. Installation grants no source access.
-
-Start with a read-only key in **Settings → Glean access keys**. Grant import permission separately. [Try three sample notes, an illustrated article and two scheduled prompts](docs/agents.md) · [Try the evidence demo](https://bearea.github.io/Glean/#agents)
 
 ## Search and replay
 
@@ -72,9 +56,23 @@ The demos use fictional notes and synthetic English audio. Daily Echo uses scrip
 
 </details>
 
+## What you can do
+
+| Task | What you need |
+| --- | --- |
+| Record, pause, resume and play audio | A browser with microphone access |
+| Search a transcript and replay a line | Timed captions (SRT or WebVTT) or a transcription service |
+| Organize text, Markdown, HTML, DOCX and illustrated notes | Folders in your own library |
+| Generate minutes, action items, mind maps and Daily Echo | A text model |
+| Read images in documents | A vision model |
+| Transcribe files | OpenAI-compatible transcription or Doubao |
+| Transcribe live or match enrolled voices in files | Doubao and the speaker’s consent for voice matching |
+
+[Desktop view](https://bearea.github.io/Glean/desktop-en.png) · [Provider settings](https://bearea.github.io/Glean/providers-en.png)
+
 ## Quick start
 
-With Docker and Docker Compose v2.24 or newer, run the following on the machine where you’ll open Glean.
+Install Git, Docker and Docker Compose v2.24 or newer. Run these commands locally.
 
 ```sh
 git clone https://github.com/bearea/Glean.git
@@ -102,20 +100,27 @@ It installs locked dependencies, builds the web client and starts a single serve
 
 </details>
 
-## What you can do
+## Agent skills
 
-### Without an API key
+Already running Glean? Install both skills on the computer where you use Codex or Claude Code. You’ll need Python 3.12 and Node.js with npx. To target one agent, keep only its name after `-a`.
 
-- **Capture audio.** Record, pause, resume and replay. Recover unsynced audio on the same device.
-- **Organize a library.** Import audio, timed captions, plain text, Markdown, HTML, DOCX or illustrated archives. Group notes in folders and edit existing speaker labels.
-- **Check a source.** Search transcripts, jump to a timestamp, read the quoted version or follow a link between daily reviews.
+```sh
+npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-notebook glean-sync -y
+```
 
-### With a provider
+In **Settings → Glean access keys**, create a read-only key. [Connect the CLI](docs/agents.md#connect-to-your-own-glean) and open a new chat. Give the importer a separate key with import permission when you’re ready to write.
 
-- **Transcribe speech.** Use an OpenAI-compatible service or Doubao for files. Doubao also supports live transcription, dictation and optional voice matching with consent.
-- **Review notes.** Ask questions across selected sources. Generate minutes, action items, decisions, mind maps or daily reviews. A vision model can read images in your documents.
+**In Codex**, try saving the reasoning behind a change.
 
-[Desktop view](https://bearea.github.io/Glean/desktop-en.png) · [Provider settings](https://bearea.github.io/Glean/providers-en.png)
+> $glean-sync Draft a note about this session. Why did we rule out uploading the whole image folder? Include the tests we ran and any checks left open. Show me before saving.
+
+**In Claude Code**, after approving the import, pick up the same task.
+
+> /glean-notebook Find the decision about image uploads in Glean. Compare it with the current test for private.png. What would break if we uploaded the whole folder?
+
+You can also save an illustrated guide with its screenshots, look up a quote in yesterday’s review or prepare a daily batch from selected emails, web pages, tickets and texts. You choose the exports, connectors and schedule. Installing the skills grants no access to those accounts.
+
+[Try three sample notes](docs/agents.md) · [Pack a guide with screenshots](docs/agents.md#pack-an-illustrated-guide-locally) · [Scheduled prompts](docs/agents.md#schedule-only-what-you-choose) · [Interactive example](https://bearea.github.io/Glean/#agents)
 
 ## Bring your own providers
 
