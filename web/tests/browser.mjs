@@ -245,7 +245,7 @@ async function showcase(locale, mobile) {
     'desktop-zh.png',
   ];
   const requested = [];
-  // Emulate a GitHub project subdirectory on a static server without range support.
+  // Exercise both a static file server and a host that advertises byte ranges.
   await page.route(origin + '/Glean/**', (route) => {
     const path = new URL(route.request().url()).pathname.slice('/Glean/'.length) || 'index.html';
     if (/^Glean-(tour|daily-echo|daily-echo-mobile)-(en|zh-CN)\.mp4$/.test(path)) {
@@ -261,6 +261,7 @@ async function showcase(locale, mobile) {
     if (!assets.includes(path)) return route.fulfill({ status: 404 });
     return route.fulfill({
       path: fileURLToPath(new URL('../../site-build/' + path, import.meta.url)),
+      headers: path === 'release.mp3' && mobile ? { 'Accept-Ranges': 'bytes' } : {},
     });
   });
   await page.goto(origin + '/Glean/');
@@ -292,6 +293,7 @@ async function showcase(locale, mobile) {
   await mediaAt(video, 0.05, 5);
   const echoMovie = (phone) => 'Glean-daily-echo-' + (phone ? 'mobile-' : '') + suffix + '.mp4';
   assert.deepEqual(requested, [echoMovie(mobile)]);
+  assert.equal(await video.evaluate((v) => v.src.startsWith('blob:')), !mobile);
   const caption = page.locator('#movie-line');
   await page.waitForFunction(() =>
     document.querySelector('#movie-line').textContent.endsWith('.vtt'),

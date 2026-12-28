@@ -358,15 +358,22 @@ async function showTour(id, playNow = false, position = 0, view = '') {
   movieRequest = controller;
   byId('movie-play').disabled = true;
   try {
-    // The films are small. A blob supports seeking even on hosts without range requests.
-    const response = await fetch(videoFile + '.mp4', { signal: controller.signal });
-    if (!response.ok) throw Error('Film unavailable');
-    const file = await response.blob();
+    // Let the browser buffer from the MP4 directly on hosts that support seeking.
+    // On a basic file server a local blob keeps timeline navigation functional.
+    const stream = await byteRanges;
     if (controller.signal.aborted) return;
+    let source = videoFile + '.mp4';
+    if (!stream) {
+      const response = await fetch(source, { signal: controller.signal });
+      if (!response.ok) throw Error('Film unavailable');
+      const file = await response.blob();
+      if (controller.signal.aborted) return;
+      source = URL.createObjectURL(file);
+    }
     movie.onloadedmetadata = () => {
       if (position) movie.currentTime = Math.min(position, movie.duration);
     };
-    movie.src = URL.createObjectURL(file);
+    movie.src = source;
     // The MP4 includes captions. On narrow screens also show them at reading size.
     const captions = document.createElement('track');
     captions.kind = 'metadata';
@@ -450,11 +457,18 @@ function switchLanguage() {
       locationURL.searchParams.get('view'),
     );
 }
+// All media are served together. Reuse the audio response headers without
+// downloading an extra probe or waiting for the audio body to finish.
+const sampleAudio = fetch('release.mp3');
+const byteRanges = sampleAudio.then(
+  (response) => response.ok && response.headers.get('accept-ranges') === 'bytes',
+  () => false,
+);
 localize();
 showTour(locationURL.searchParams.get('tour'), false, 0, locationURL.searchParams.get('view'));
 try {
   // A local blob stays seekable even on static servers without byte-range support.
-  const [response, sound] = await Promise.all([fetch('sample.json'), fetch('release.mp3')]);
+  const [response, sound] = await Promise.all([fetch('sample.json'), sampleAudio]);
   if (!response.ok || !sound.ok) throw Error('Sample unavailable');
   const url = URL.createObjectURL(await sound.blob());
   audio.src = url;
