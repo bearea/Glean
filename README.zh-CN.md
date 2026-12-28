@@ -1,8 +1,8 @@
 <h1 align="center"><img src="https://bearea.github.io/Glean/squirrel.svg" width="42" height="42" align="absmiddle" alt=""> 拾臻 · Glean</h1>
 
 <p align="center">
-  <strong>搜到那句话，回听那一刻。</strong><br>
-  自托管语音笔记，支持每日回顾。
+  <strong>会上说好的事，后来怎么样了？</strong><br>
+  拾臻是一款开源的自托管语音笔记工具。每日回响把当时的决定和后来的进展放在一起，点开就能回听原话。
 </p>
 <p align="center">
   <a href="https://github.com/bearea/Glean/releases/latest"><img src="https://img.shields.io/github/v/release/bearea/Glean?label=&amp;logo=github&amp;color=2563eb" alt="最新版本"></a>
@@ -11,21 +11,13 @@
 </p>
 <p align="center">
   <strong>
-    <a href="https://bearea.github.io/Glean/?lang=zh">在线试听</a> ·
+    <a href="https://bearea.github.io/Glean/zh.html">官网</a> ·
     <a href="#快速开始">部署</a> ·
     <a href="#每日回响">每日回响</a> ·
     <a href="#在手机上用拾臻">手机端</a>
   </strong><br>
   <sub><a href="README.md">English</a> &nbsp;·&nbsp; <strong>简体中文</strong></sub>
 </p>
-
-## 搜索和回听
-
-测试版为什么改到周二发布？打开[示例录音](https://bearea.github.io/Glean/?lang=zh)，搜 **断网**，点 **00:06**。听四秒钟，就知道当时为什么延期。录音、搜索和回听都无需密钥。
-
-[![搜索「断网」，回听匹配的原声](https://bearea.github.io/Glean/search-zh.gif?width=1440)](https://bearea.github.io/Glean/?lang=zh)
-
-**[观看实录 · 20 秒](https://bearea.github.io/Glean/?tour=recording&lang=zh)** · [录音](https://bearea.github.io/Glean/release.mp3) · [双语字幕](https://bearea.github.io/Glean/release.vtt)
 
 ## 每日回响
 
@@ -36,6 +28,14 @@
 **[观看实录 · 36 秒](https://bearea.github.io/Glean/?tour=echo&lang=zh)** · [回响设置](docs/providers.zh-CN.md#每日回响)
 
 在侧栏打开 **每日回响**，无需密钥就能看已有回响、核对原文。想生成新回响，点 **配置文本模型**，保存后点 **整理昨天**。自动整理和跨日跟进默认关闭，可以分别开启。
+
+## 搜索和回听
+
+测试版为什么改到周二发布？打开[示例录音](https://bearea.github.io/Glean/zh.html#demo)，搜 **断网**，点 **00:06**。听四秒钟，就知道当时为什么延期。录音、搜索和回听都无需密钥。
+
+[![搜索「断网」，回听匹配的原声](https://bearea.github.io/Glean/search-zh.gif?width=1440)](https://bearea.github.io/Glean/zh.html#demo)
+
+**[观看实录 · 20 秒](https://bearea.github.io/Glean/?tour=recording&lang=zh)** · [录音](https://bearea.github.io/Glean/release.mp3) · [双语字幕](https://bearea.github.io/Glean/release.vtt)
 
 ## 在手机上用拾臻
 

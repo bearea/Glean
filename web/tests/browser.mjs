@@ -230,6 +230,8 @@ async function showcase(locale, mobile) {
   const page = await newPage(locale, mobile);
   const assets = [
     'index.html',
+    'zh.html',
+    'copy.mjs',
     'tokens.css',
     'sample.js',
     'sample.css',
@@ -264,9 +266,16 @@ async function showcase(locale, mobile) {
       headers: path === 'release.mp3' && mobile ? { 'Accept-Ranges': 'bytes' } : {},
     });
   });
-  await page.goto(origin + '/Glean/');
+  await page.goto(origin + '/Glean/' + (mobile ? 'zh.html' : ''));
   const shareImage = await page.locator('meta[property="og:image"]').getAttribute('content');
-  assert.equal(shareImage, 'https://bearea.github.io/Glean/social.png');
+  assert.equal(
+    shareImage,
+    'https://bearea.github.io/Glean/echo-share-' + (mobile ? 'zh' : 'en') + '.png',
+  );
+  await page.locator('#quote').click();
+  await mediaAt(page.locator('#recording'), 10.93, 14.77);
+  await page.locator('#quote').click();
+  assert(await page.locator('#recording').evaluate((a) => a.paused));
   const button = page.locator('#matches button').first();
   await button.waitFor();
   assert.equal(await page.locator('#query').inputValue(), mobile ? '断网' : 'offline');
@@ -275,7 +284,10 @@ async function showcase(locale, mobile) {
   await button.click();
   const player = page.locator('#recording');
   await mediaAt(player, 6.35, 10.44);
-  await page.waitForFunction(() => document.querySelector('#recording').paused);
+  await page.waitForFunction(() => {
+    const a = document.querySelector('#recording');
+    return a.paused && !a.seeking;
+  });
   assert(Math.abs((await player.evaluate((a) => a.currentTime)) - 10.44) < 0.1);
   await page.locator('#language').click();
   await page.locator('#query').fill('Maya');

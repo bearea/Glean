@@ -9,25 +9,25 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; media-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
-    <title>Glean · Find a line. Hear the moment.</title>
-    <meta
-      name="description"
-      content="Search a short voice note and play the exact words you found. A working sample of Glean, an open-source, self-hosted journal."
-    />
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}" />
+    <link rel="canonical" href="{{url}}" />
+    <link rel="alternate" hreflang="en" href="https://bearea.github.io/Glean/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://bearea.github.io/Glean/zh.html" />
+    <link rel="alternate" hreflang="x-default" href="https://bearea.github.io/Glean/" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{url}}" />
+    <meta property="og:locale" content="{{locale}}" />
     <meta property="og:site_name" content="Glean" />
-    <meta property="og:title" content="Glean · Find a line. Hear the moment." />
-    <meta
-      property="og:description"
-      content="Try a self-hosted voice notebook. Search a 21-second transcript and hear just the passage you found."
-    />
-    <meta property="og:image" content="https://bearea.github.io/Glean/social.png" />
+    <meta property="og:title" content="{{title}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta property="og:image" content="https://bearea.github.io/Glean/{{social}}" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
-    <meta
-      property="og:image:alt"
-      content="Glean finds Tuesday in a voice note and highlights the matching audio at 00:02."
-    />
+    <meta property="og:image:alt" content="{{title}}" />
+    <script type="application/ld+json">
+      {{schema}}
+    </script>
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="squirrel.svg" />
     <link rel="stylesheet" href="tokens.css" />
@@ -40,7 +40,9 @@
         <img src="squirrel.svg" width="45" height="45" alt="" />Glean
       </a>
       <nav>
-        <button type="button" lang="zh-CN" id="language">简体中文</button>
+        <a class="wide" href="#demo" data-copy="demoLabel">Interactive demo</a>
+        <a class="wide" href="#videos" data-copy="movies">Videos</a>
+        <a href="zh.html" lang="zh-CN" id="language">简体中文</a>
         <a class="install" id="install" href="https://github.com/bearea/Glean#quick-start">
           <span data-copy="install">Host Glean</span>
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10" /></svg>
@@ -48,112 +50,190 @@
       </nav>
     </header>
     <main>
-      <section class="find" aria-labelledby="title">
-        <h1 id="title">
-          <span data-copy="first">Find a line.</span><br /><span data-copy="second"
-            >Hear the moment.</span
-          >
-        </h1>
-        <p data-copy="intro">
-          Search this short voice note. Play a match to check the exact words.
-        </p>
-        <label class="search">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10" cy="10" r="7" />
-            <path d="m15.5 15.5 6 6" />
-          </svg>
-          <input
-            id="query"
-            type="search"
-            maxlength="96"
-            spellcheck="false"
-            autocomplete="off"
-            aria-label="Search the transcript"
-            placeholder="Search the transcript"
-            disabled
-          />
-        </label>
-        <div id="suggestions"></div>
-        <p id="notice" role="status" aria-live="polite">Loading the sample…</p>
-        <div id="matches"></div>
-      </section>
-      <section class="note" aria-labelledby="note-title">
-        <div class="note-title">
-          <h2 id="note-title" data-copy="subject">Why did the beta move?</h2>
-          <p data-copy="synthetic">Fictional release update · Synthetic voice</p>
-        </div>
-        <div class="transport">
-          <button id="play" class="circle" type="button" disabled aria-label="Play recording">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path class="triangle" d="M7 4v16l13-8Z" />
-              <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z" />
-            </svg>
-          </button>
-          <div class="timeline">
-            <div class="wave">
-              <svg
-                id="waveform"
-                viewBox="0 0 500 70"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              ></svg>
-              <input
-                id="seek"
-                type="range"
-                min="0"
-                max="22"
-                step=".01"
-                value="0"
-                disabled
-                aria-label="Seek recording"
-              />
-            </div>
-            <div class="times"><span id="elapsed">00:00</span><span id="duration">00:21</span></div>
+      <section class="hero" aria-labelledby="headline">
+        <div class="pitch">
+          <p class="eyebrow">
+            <span class="pulse" aria-hidden="true"></span><span data-copy="tag"></span>
+          </p>
+          <h1 id="headline">
+            <span data-copy="hero"></span><br /><span data-copy="accent"></span>
+          </h1>
+          <p data-copy="lead"></p>
+          <div class="hero-actions">
+            <a href="?tour=echo&amp;lang=en" data-tour="echo" class="watch"
+              ><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3v14l12-7z" /></svg
+              ><span data-copy="watch"></span><small>0:36</small></a
+            >
+            <a href="#demo"><span data-copy="cta"></span> ↓</a>
           </div>
         </div>
-        <p role="alert" id="failure" hidden></p>
-        <ol id="transcript"></ol>
-        <audio id="recording" preload="auto"></audio>
-        <noscript
-          ><audio controls src="release.mp3"></audio>
-          <p>Enable JavaScript to search this clip.</p></noscript
+        <div class="story">
+          <article class="echo">
+            <h2>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="2" />
+                <path
+                  d="M7.7 7.7a6 6 0 0 0 0 8.6m8.6-8.6a6 6 0 0 1 0 8.6M4.8 4.8a10 10 0 0 0 0 14.4m14.4-14.4a10 10 0 0 1 0 14.4"
+                /></svg
+              ><span data-copy="echo"></span>
+            </h2>
+            <div class="moment">
+              <p class="when" data-copy="sun"></p>
+              <p class="promise" data-copy="promise"></p>
+              <button id="quote" type="button" disabled>
+                <span class="triangle-icon" aria-hidden="true"></span
+                ><span id="quote-label" data-copy="listen"></span
+                ><svg aria-hidden="true" viewBox="0 0 200 40" preserveAspectRatio="none">
+                  {{wave}}</svg
+                ><time>00:10</time>
+              </button>
+            </div>
+            <div class="moment later">
+              <p class="when" data-copy="mon"></p>
+              <p class="promise" data-copy="resultText"></p>
+              <details>
+                <summary data-copy="log"></summary>
+                <p data-copy="evidence"></p>
+                <a id="source" href="#demo"><span data-copy="transcriptLabel"></span> ↓</a>
+              </details>
+            </div>
+          </article>
+          <p data-copy="example"></p>
+        </div>
+      </section>
+      <div id="demo">
+        <section class="find" aria-labelledby="title">
+          <h2 id="title">
+            <span data-copy="first">Find a line.</span><br /><span data-copy="second"
+              >Hear the moment.</span
+            >
+          </h2>
+          <p data-copy="intro">
+            Search this short voice note. Play a match to check the exact words.
+          </p>
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15.5 15.5 6 6" />
+            </svg>
+            <input
+              id="query"
+              type="search"
+              maxlength="96"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="Search the transcript"
+              placeholder="Search the transcript"
+              disabled
+            />
+          </label>
+          <div id="suggestions"></div>
+          <p id="notice" role="status" aria-live="polite">Loading the sample…</p>
+          <div id="matches"></div>
+        </section>
+        <section class="note" aria-labelledby="note-title">
+          <div class="note-title">
+            <h2 id="note-title" data-copy="subject">Why did the beta move?</h2>
+            <p data-copy="synthetic">Fictional release update · Synthetic voice</p>
+          </div>
+          <div class="transport">
+            <button id="play" class="circle" type="button" disabled aria-label="Play recording">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path class="triangle" d="M7 4v16l13-8Z" />
+                <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z" />
+              </svg>
+            </button>
+            <div class="timeline">
+              <div class="wave">
+                <svg
+                  id="waveform"
+                  viewBox="0 0 500 70"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                ></svg>
+                <input
+                  id="seek"
+                  type="range"
+                  min="0"
+                  max="22"
+                  step=".01"
+                  value="0"
+                  disabled
+                  aria-label="Seek recording"
+                />
+              </div>
+              <div class="times">
+                <span id="elapsed">00:00</span><span id="duration">00:21</span>
+              </div>
+            </div>
+          </div>
+          <p role="alert" id="failure" hidden></p>
+          <ol id="transcript"></ol>
+          <audio id="recording" preload="auto"></audio>
+          <noscript
+            ><audio controls src="release.mp3"></audio>
+            <p>Enable JavaScript to search this clip.</p></noscript
+          >
+        </section>
+      </div>
+      <section id="videos" class="tours" aria-labelledby="tour-heading">
+        <h2 id="tour-heading" data-copy="tours">Watch Glean in action</h2>
+        <div class="tour-list">
+          <a data-tour="recording" href="?tour=recording&amp;lang=en">
+            <span class="tour-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9v6m5-10v14m5-17v20m5-16v12m4-9v6" /></svg
+            ></span>
+            <span
+              ><strong data-copy="recording">Search and replay</strong
+              ><span data-copy="why">Why did the launch move?</span></span
+            >
+            <span class="runtime"
+              ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z" /></svg
+              >0:20</span
+            >
+          </a>
+          <a data-tour="echo" href="?tour=echo&amp;lang=en">
+            <span class="tour-icon"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="2" />
+                <path
+                  d="M7.7 7.7a6 6 0 0 0 0 8.6m8.6-8.6a6 6 0 0 1 0 8.6M4.8 4.8a10 10 0 0 0 0 14.4m14.4-14.4a10 10 0 0 1 0 14.4"
+                /></svg
+            ></span>
+            <span
+              ><strong data-copy="echo">Daily Echo</strong
+              ><span data-copy="whatNext">Did Maya ever test the fix?</span></span
+            >
+            <span class="runtime"
+              ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z" /></svg
+              >0:36</span
+            >
+          </a>
+        </div>
+        <a id="portrait" href="?tour=echo&amp;lang=en&amp;view=phone"
+          ><span data-copy="mobileLabel"></span> · 0:36 ↗</a
         >
       </section>
+      <section class="host">
+        <p class="eyebrow" data-copy="licenseLabel"></p>
+        <h2 data-copy="setupTitle"></h2>
+        <p data-copy="setupBody"></p>
+        <div class="hero-actions">
+          <a
+            class="watch"
+            href="https://github.com/bearea/Glean#quick-start"
+            id="start"
+            data-copy="start"
+          ></a
+          ><a
+            id="guide"
+            href="https://github.com/bearea/Glean/blob/main/docs/providers.md#daily-echo"
+            data-copy="guide"
+          ></a>
+        </div>
+      </section>
     </main>
-    <section class="tours" aria-labelledby="tour-heading">
-      <h2 id="tour-heading" data-copy="tours">Watch Glean in action</h2>
-      <div class="tour-list">
-        <a data-tour="recording" href="?tour=recording&amp;lang=en">
-          <span class="tour-icon"
-            ><svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 9v6m5-10v14m5-17v20m5-16v12m4-9v6" /></svg
-          ></span>
-          <span
-            ><strong data-copy="recording">Search and replay</strong
-            ><span data-copy="why">Why did the launch move?</span></span
-          >
-          <span class="runtime"
-            ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z" /></svg>0:20</span
-          >
-        </a>
-        <a data-tour="echo" href="?tour=echo&amp;lang=en">
-          <span class="tour-icon"
-            ><svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="2" />
-              <path
-                d="M7.7 7.7a6 6 0 0 0 0 8.6m8.6-8.6a6 6 0 0 1 0 8.6M4.8 4.8a10 10 0 0 0 0 14.4m14.4-14.4a10 10 0 0 1 0 14.4"
-              /></svg
-          ></span>
-          <span
-            ><strong data-copy="echo">Daily Echo</strong
-            ><span data-copy="whatNext">Did Maya ever test the fix?</span></span
-          >
-          <span class="runtime"
-            ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2v12l10-6z" /></svg>0:36</span
-          >
-        </a>
-      </div>
-    </section>
     <dialog id="cinema" aria-labelledby="movie-title">
       <div class="movie-header">
         <h2 id="movie-title"></h2>

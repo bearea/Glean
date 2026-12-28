@@ -1,4 +1,5 @@
 // Export only the fictional recording, viewer, selected documentation images and films.
+import { copy } from '../showcase/copy.mjs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -64,7 +65,77 @@ const peaks = Array.from({ length: 100 }, (_, i) => {
 });
 
 await mkdir(output, { recursive: true });
-for (const name of ['index.html', 'sample.css', 'sample.js']) {
+const base = 'https://bearea.github.io/Glean/';
+const template = await readFile(new URL('showcase/index.html', root), 'utf8');
+const quote = cues.find((cue) => cue.en.includes('Maya'));
+assert(quote);
+const firstBar = Math.floor((quote.start / duration) * peaks.length);
+const lastBar = Math.ceil((quote.end / duration) * peaks.length);
+const wave = peaks
+  .slice(firstBar, lastBar)
+  .map((peak, i, array) => {
+    const x = ((i + 0.5) * 200) / array.length;
+    const h = Math.max(2, peak * 0.58);
+    return `<path d="M${x} ${20 - h}v${h * 2}"/>`;
+  })
+  .join('');
+for (const [lang, file] of [
+  ['en', 'index.html'],
+  ['zh', 'zh.html'],
+]) {
+  const zh = lang === 'zh',
+    c = copy[lang],
+    url = zh ? base + file : base;
+  const schema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: 'Glean',
+    alternateName: '拾臻',
+    description: c.description,
+    url,
+    codeRepository: 'https://github.com/bearea/Glean',
+    license: 'https://github.com/bearea/Glean/blob/main/LICENSE',
+    inLanguage: zh ? 'zh-CN' : 'en',
+  });
+  const fields = {
+    ...c,
+    url,
+    locale: zh ? 'zh_CN' : 'en_US',
+    social: zh ? 'echo-share-zh.png' : 'echo-share-en.png',
+    schema,
+    wave,
+  };
+  let html = template
+    .replace(/\{\{(\w+)\}\}/g, (_, key) => {
+      assert(fields[key], key);
+      return fields[key];
+    })
+    .replace(/(data-copy="(\w+)"[^>]*>)[^<]*/g, (_, open, key) => {
+      assert(c[key], key);
+      return open + c[key].replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+    });
+  if (zh)
+    html = html
+      .replace('<html lang="en">', '<html lang="zh-CN">')
+      .replace(
+        'href="zh.html" lang="zh-CN" id="language">简体中文',
+        'href="./" lang="en" id="language">English',
+      )
+      .replaceAll('lang=en', 'lang=zh')
+      .replaceAll('Glean#quick-start', 'Glean/blob/main/README.zh-CN.md#快速开始')
+      .replace('providers.md#daily-echo', 'providers.zh-CN.md#每日回响')
+      .replaceAll('Search the transcript', c.search)
+      .replace('Loading the sample…', c.loading)
+      .replace('Enable JavaScript to search this clip.', '启用 JavaScript 即可搜索录音。');
+  assert(html.includes(c.watch) && html.includes(c.hero) && !html.includes('{{'));
+  await writeFile(new URL(file, output), html);
+}
+await writeFile(
+  new URL('sitemap.xml', output),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}</loc></url><url><loc>${base}zh.html</loc></url></urlset>`,
+);
+for (const name of ['copy.mjs', 'sample.css', 'sample.js']) {
   await copyFile(new URL('showcase/' + name, root), new URL(name, output));
 }
 await copyFile(new URL('web/src/tokens.css', root), new URL('tokens.css', output));
@@ -74,7 +145,7 @@ await copyFile(
 );
 // GitHub can cache these Pages images through its image proxy.
 // Keep this list explicit so an unrelated file in docs/assets never goes live by accident.
-const images = ['social.png', 'sample.png'];
+const images = ['social.png', 'sample.png', 'echo-share-en.png', 'echo-share-zh.png'];
 for (const lang of ['en', 'zh']) {
   images.push(`search-${lang}.gif`);
   for (const view of [
@@ -97,7 +168,7 @@ await copyFile(sound, new URL('release.mp3', output));
 await writeFile(new URL('sample.json', output), JSON.stringify({ cues, duration, peaks }));
 
 // A typo in a Pages link should fail the build before it reaches GitHub's image cache.
-const media = new Set([...images, 'squirrel.svg', 'release.mp3', 'release.vtt']);
+const media = new Set([...images, 'zh.html', 'squirrel.svg', 'release.mp3', 'release.vtt']);
 for (const doc of [
   'README.md',
   'README.zh-CN.md',

@@ -1,8 +1,8 @@
 <h1 align="center"><img src="https://bearea.github.io/Glean/squirrel.svg" width="42" height="42" align="absmiddle" alt=""> Glean</h1>
 
 <p align="center">
-  <strong>Find a line. Hear the moment.</strong><br>
-  Self-hosted voice notes with search and daily reviews.
+  <strong>What happened after the meeting?</strong><br>
+  Glean is an open-source, self-hosted voice notebook. Daily Echo connects decisions to later updates so you can trace each one back to the original recording or note.
 </p>
 <p align="center">
   <a href="https://github.com/bearea/Glean/releases/latest"><img src="https://img.shields.io/github/v/release/bearea/Glean?label=&amp;logo=github&amp;color=2563eb" alt="Latest release"></a>
@@ -11,21 +11,13 @@
 </p>
 <p align="center">
   <strong>
-    <a href="https://bearea.github.io/Glean/">Demo</a> ·
+    <a href="https://bearea.github.io/Glean/">Site</a> ·
     <a href="#quick-start">Start</a> ·
     <a href="#daily-echo">Daily Echo</a> ·
     <a href="#on-your-phone">Mobile</a>
   </strong><br>
   <sub><strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></sub>
 </p>
-
-## Search and replay
-
-Why did the beta move to Tuesday? Search for **offline** in the [sample recording](https://bearea.github.io/Glean/) and press **00:06**. The next four seconds explain the delay. You can record, search and replay without an API key.
-
-[![Search for “offline” and replay the matching line](https://bearea.github.io/Glean/search-en.gif?width=1440)](https://bearea.github.io/Glean/)
-
-**[Watch · 20s](https://bearea.github.io/Glean/?tour=recording&lang=en)** · [Audio](https://bearea.github.io/Glean/release.mp3) · [Captions](https://bearea.github.io/Glean/release.vtt)
 
 ## Daily Echo
 
@@ -36,6 +28,14 @@ On Sunday, Maya agreed to test offline saving. Did it work? Expand **Later updat
 **[Watch · 36s](https://bearea.github.io/Glean/?tour=echo&lang=en)** · [Echo settings](docs/providers.md#daily-echo)
 
 Open **Daily Echo** in the sidebar to read existing reviews and check their sources without a key. To create one, choose **Set up text generation**, then **Review yesterday**. Scheduling and cross-day follow-ups are optional and off by default.
+
+## Search and replay
+
+Why did the beta move to Tuesday? Search for **offline** in the [sample recording](https://bearea.github.io/Glean/#demo) and press **00:06**. The next four seconds explain the delay. You can record, search and replay without an API key.
+
+[![Search for “offline” and replay the matching line](https://bearea.github.io/Glean/search-en.gif?width=1440)](https://bearea.github.io/Glean/#demo)
+
+**[Watch · 20s](https://bearea.github.io/Glean/?tour=recording&lang=en)** · [Audio](https://bearea.github.io/Glean/release.mp3) · [Captions](https://bearea.github.io/Glean/release.vtt)
 
 ## On your phone
 

@@ -1,84 +1,4 @@
-const copy = {
-  en: {
-    first: 'Find a line.',
-    second: 'Hear the moment.',
-    install: 'Host Glean',
-    subject: 'Why did the beta move?',
-    synthetic: 'Fictional release update · Synthetic voice',
-    intro: 'Search this short voice note. Play a match to check the exact words.',
-    scope: 'This sample runs in your browser. Glean stores your own notes on your server.',
-    tours: 'Watch Glean in action',
-    recording: 'Search and replay',
-    why: 'Why did the launch move?',
-    echo: 'Daily Echo',
-    whatNext: 'Did Maya ever test the fix?',
-    movieError: 'Download the MP4 to play this video.',
-    recordingCredit: 'Fictional recording · Synthetic English voice · English captions',
-    echoCredit:
-      'Fictional example · Scripted model replies · Synthetic English narration · English captions',
-    next: 'Next · ',
-    close: 'Close video',
-    playVideo: 'Play video',
-    watchPhone: 'Phone',
-    watchDesktop: 'Desktop',
-    subtitles: 'Subtitles',
-    audio: 'Audio',
-    captions: 'Captions',
-    search: 'Search the transcript',
-    try: 'Try',
-    hints: ['offline', 'Tuesday', 'Maya'],
-    loading: 'Loading the sample…',
-    empty: 'Type a word or select a suggestion.',
-    no: 'No matches. Try “Maya” or choose another word from the transcript.',
-    result: (n) => (n === 1 ? '1 matching passage' : n + ' matching passages'),
-    play: 'Play recording',
-    pause: 'Pause',
-    seek: 'Seek recording',
-    clip: 'Play from',
-    playMatch: 'Play match',
-    failed: 'Couldn’t load the sample. Reload this page, or download the audio and captions below.',
-    retry: 'Playback failed. Try again, or download the audio below.',
-  },
-  zh: {
-    first: '搜到那句话，',
-    second: '回听那一刻。',
-    install: '部署拾臻',
-    subject: '测试版为什么延期了？',
-    synthetic: '虚构的发布简报 · 英文合成语音',
-    intro: '试着在这条语音笔记里搜索一个词，点开匹配的段落，听听当时怎么说。',
-    scope: '此示例在浏览器内运行。部署拾臻后，自己的资料会保存在自己的服务器上。',
-    tours: '看拾臻实录',
-    recording: '搜索和回听',
-    why: '测试版为什么延期了？',
-    echo: '每日回响',
-    whatNext: 'Maya 后来验证过修复吗？',
-    movieError: '当前无法在线播放，请下载 MP4 观看。',
-    recordingCredit: '虚构录音 · 英文合成语音 · 中文字幕',
-    echoCredit: '虚构案例 · 预设模型回复 · 英文合成旁白 · 中文字幕',
-    next: '接着看 · ',
-    close: '关闭视频',
-    playVideo: '播放视频',
-    watchPhone: '看手机版',
-    watchDesktop: '看桌面版',
-    subtitles: '字幕',
-    audio: '下载音频',
-    captions: '双语字幕',
-    search: '搜索原文',
-    try: '试试',
-    hints: ['断网', '周二', 'Maya'],
-    loading: '正在加载示例…',
-    empty: '输入词语，或选择一个示例。',
-    no: '没有匹配的段落。试试「Maya」，或从原文选择别的词。',
-    result: (n) => '找到 ' + n + ' 个段落',
-    play: '播放整条录音',
-    pause: '暂停',
-    seek: '调整播放进度',
-    clip: '从此处播放',
-    playMatch: '回听片段',
-    failed: '示例未能载入。请刷新页面，或从下方下载音频和字幕。',
-    retry: '播放失败。请重试或从下方下载音频。',
-  },
-};
+import { copy } from './copy.mjs';
 const byId = (id) => document.getElementById(id);
 const audio = byId('recording');
 const query = byId('query');
@@ -94,7 +14,9 @@ const locationURL = new URL(location.href);
 const tourLinks = document.querySelectorAll('[data-tour]');
 const cinema = byId('cinema');
 const movie = byId('movie');
-let lang = /^zh\b/i.test(locationURL.searchParams.get('lang') || navigator.language) ? 'zh' : 'en';
+let lang = /^zh\b/i.test(locationURL.searchParams.get('lang') || document.documentElement.lang)
+  ? 'zh'
+  : 'en';
 let c = copy[lang];
 let track;
 let clip;
@@ -125,14 +47,22 @@ function localize() {
   const zh = lang === 'zh';
   c = copy[lang];
   document.documentElement.lang = zh ? 'zh-CN' : 'en';
-  if (!cinema.open) document.title = 'Glean · ' + c.first + (zh ? '' : ' ') + c.second;
+  if (!cinema.open) document.title = c.title;
   for (const node of document.querySelectorAll('[data-copy]'))
     node.textContent = c[node.dataset.copy];
   language.textContent = zh ? 'English' : '简体中文';
+  byId('guide').href =
+    'https://github.com/bearea/Glean/blob/main/docs/providers' +
+    (zh ? '.zh-CN.md#每日回响' : '.md#daily-echo');
+  byId('start').href =
+    'https://github.com/bearea/Glean' +
+    (zh ? '/blob/main/README.zh-CN.md#快速开始' : '#quick-start');
+  language.href = zh ? './' : 'zh.html';
   language.lang = zh ? 'en' : 'zh-CN';
   byId('install').href =
     'https://github.com/bearea/Glean' +
     (zh ? '/blob/main/README.zh-CN.md#快速开始' : '#quick-start');
+  byId('portrait').href = tourURL('echo', 'phone');
   for (const link of tourLinks) link.href = tourURL(link.dataset.tour);
   byId('movie-close').setAttribute('aria-label', c.close);
   byId('movie-play').setAttribute('aria-label', c.playVideo);
@@ -222,6 +152,9 @@ function update() {
   byId('elapsed').textContent = time(pos);
   seek.value = String(pos);
   seek.setAttribute('aria-valuetext', time(pos));
+  const active = playing && clip === track.cues[3];
+  byId('quote').setAttribute('aria-pressed', String(active));
+  byId('quote-label').textContent = active ? c.pause : c.listen;
   play.classList.toggle('playing', playing);
   play.setAttribute('aria-label', playing ? c.pause : c.play);
   rows.forEach((row, i) => {
@@ -434,14 +367,34 @@ cinema.addEventListener('close', () => {
   locationURL.searchParams.delete('tour');
   locationURL.searchParams.delete('view');
   history.replaceState(null, '', locationURL);
-  document.title = 'Glean · ' + c.first + (lang === 'zh' ? '' : ' ') + c.second;
+  document.title = c.title;
 });
 byId('movie-layout').addEventListener('click', () => {
   const target = cinema.classList.contains('phone') ? 'desktop' : 'phone';
   showTour('echo', !movie.paused, movie.currentTime, target);
 });
 byId('movie-lang').addEventListener('click', switchLanguage);
-language.addEventListener('click', switchLanguage);
+language.addEventListener('click', (event) => {
+  if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+  event.preventDefault();
+  switchLanguage();
+});
+byId('quote').addEventListener('click', () => {
+  const cue = track.cues[3];
+  if (!audio.paused && clip === cue) stop();
+  else playClip(cue);
+});
+byId('source').addEventListener('click', () => {
+  if (track) {
+    query.value = 'Maya';
+    search();
+  }
+});
+byId('portrait').addEventListener('click', (event) => {
+  if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+  event.preventDefault();
+  showTour('echo', true, 0, 'phone');
+});
 function switchLanguage() {
   const index = c.hints.indexOf(query.value);
   lang = lang === 'en' ? 'zh' : 'en';
@@ -486,7 +439,7 @@ try {
   byId('duration').textContent = time(track.duration);
   seek.max = String(track.duration);
   query.value = c.hints[0];
-  query.disabled = play.disabled = seek.disabled = false;
+  byId('quote').disabled = query.disabled = play.disabled = seek.disabled = false;
   localize();
 } catch {
   notice.textContent = c.failed;
