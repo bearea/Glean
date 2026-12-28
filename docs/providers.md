@@ -4,7 +4,7 @@
 
 Start with **Settings → Model providers**. On a wide screen, open the account menu at the bottom of the sidebar. On a phone, use the settings button in the library.
 
-![The five services and the output language on a new installation](assets/providers-en.png)
+![The five services and the output language on a new installation](https://bearea.github.io/Glean/providers-en.png)
 
 ## Choose the smallest setup
 

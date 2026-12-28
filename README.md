@@ -1,42 +1,58 @@
-<p align="center">
-  <img src="web/public/brand-shizhen-squirrel-themed.svg" alt="" width="76" height="76">
-</p>
+<h1 align="center"><img src="https://bearea.github.io/Glean/squirrel.svg" width="42" height="42" align="absmiddle" alt=""> Glean</h1>
 
-<h1 align="center">Glean</h1>
-<p align="center"><strong>Find a line. Hear the moment.</strong></p>
 <p align="center">
-  <a href="https://bearea.github.io/Glean/">Try the recording</a> ·
-  <a href="https://bearea.github.io/Glean/?tour=recording&amp;lang=en">Search and replay · 0:20</a> ·
-  <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=en">Daily Echo · 0:36</a> ·
-  <a href="#quick-start">Self-host</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <strong>Find a line. Hear the moment.</strong><br>
+  Self-hosted voice notes with search and daily reviews.
 </p>
 <p align="center">
-  <a href="https://github.com/bearea/Glean/actions/workflows/ci.yml"><img src="https://github.com/bearea/Glean/actions/workflows/ci.yml/badge.svg" alt="Build and tests"></a>
-  <a href="LICENSE">Apache-2.0</a>
+  <a href="https://github.com/bearea/Glean/releases/latest"><img src="https://img.shields.io/github/v/release/bearea/Glean?label=&amp;logo=github&amp;color=2563eb" alt="Latest release"></a>
+  <a href="https://github.com/bearea/Glean/actions/workflows/ci.yml"><img src="https://github.com/bearea/Glean/actions/workflows/ci.yml/badge.svg?branch=main" alt="Build and tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/bearea/Glean?label=&amp;color=475569" alt="Apache-2.0 license"></a>
+</p>
+<p align="center">
+  <strong>
+    <a href="https://bearea.github.io/Glean/">Demo</a> ·
+    <a href="#quick-start">Start</a> ·
+    <a href="#daily-echo">Daily Echo</a> ·
+    <a href="#on-your-phone">Mobile</a>
+  </strong><br>
+  <sub><strong>English</strong> &nbsp;·&nbsp; <a href="README.zh-CN.md">简体中文</a></sub>
 </p>
 
-Glean is a self-hosted voice notebook. Record a thought, collect interview transcripts and keep the original audio next to your notes. Search for a phrase and play the exact passage. Daily Echo connects decisions to later updates and shows the source behind each one. Recording, search and playback work without an API key.
+## Search and replay
 
-[![Glean loads a sample, searches for offline, plays the matching passage and opens its source](docs/assets/search-en.gif)](https://bearea.github.io/Glean/)
+Why did the beta move to Tuesday? Search for **offline** in the [sample recording](https://bearea.github.io/Glean/) and press **00:06**. The next four seconds explain the delay. You can record, search and replay without an API key.
 
-### Why did the beta move?
+[![Search for “offline” and replay the matching line](https://bearea.github.io/Glean/search-en.gif?width=1440)](https://bearea.github.io/Glean/)
 
-You remember the new launch date. You need the reason. In the [interactive sample](https://bearea.github.io/Glean/), search **offline** and press **00:06**. You'll hear the four seconds that explain the delay. Search **Maya** to check who took the next action.
+**[Watch · 20s](https://bearea.github.io/Glean/?tour=recording&lang=en)** · [Audio](https://bearea.github.io/Glean/release.mp3) · [Captions](https://bearea.github.io/Glean/release.vtt)
 
-[Watch search and replay · 20 seconds](https://bearea.github.io/Glean/?tour=recording&lang=en) · [Sample MP3](web/public/examples/release.mp3) · [Bilingual captions](web/public/examples/release.vtt)
+## Daily Echo
 
-### Daily Echo · Did Maya test the fix?
+On Sunday, Maya agreed to test offline saving. Did it work? Expand **Later updates** in Sunday’s review. Monday’s test log shows that all 20 notes synced when the connection returned.
 
-On Sunday, Maya agreed to test offline saving. On Monday, she wrote down what happened. Open Sunday’s review and expand **Later updates**. The plan is still there, alongside a link to Monday’s test log. All 20 notes synced.
+[![Sunday’s plan and Monday’s test result](https://bearea.github.io/Glean/daily-echo-en.png)](https://bearea.github.io/Glean/?tour=echo&lang=en)
 
-[![Sunday’s Daily Echo shows the launch decision, its sources and Monday’s follow-up](docs/assets/daily-echo-en.png)](https://bearea.github.io/Glean/?tour=echo&lang=en)
+**[Watch · 36s](https://bearea.github.io/Glean/?tour=echo&lang=en)** · [Echo settings](docs/providers.md#daily-echo)
 
-**[Watch Daily Echo · 36 seconds](https://bearea.github.io/Glean/?tour=echo&lang=en)** · [Phone walkthrough](https://bearea.github.io/Glean/?tour=echo&lang=en&view=phone) · [中文演示](https://bearea.github.io/Glean/?tour=echo&lang=zh) · [Download the films and subtitles](https://github.com/bearea/Glean/releases/tag/v0.1.2)
+Open **Daily Echo** in the sidebar to read existing reviews and check their sources without a key. To create one, choose **Set up text generation**, then **Review yesterday**. Scheduling and cross-day follow-ups are optional and off by default.
 
-The walkthroughs use fictional notes and synthetic English audio. The Daily Echo walkthrough uses scripted model responses. The interactive sample runs in your browser.
+## On your phone
 
-Open **Daily Echo** in the sidebar or **Echo** on your phone. Read existing reviews and check their sources without a key. To generate one, choose **Set up text generation** and then **Review yesterday**. Scheduling and cross-day follow-ups are separate, opt-in settings. [Choose sources, a model and a schedule](docs/providers.md#daily-echo).
+Open Glean in your phone’s browser over [HTTPS](docs/operations.md#https). Tap the microphone to record, a timestamp to replay a line, or **Echo** at the top right to check what happened next.
+
+[![Record, replay and review on a phone](https://bearea.github.io/Glean/mobile-overview-en.png)](https://bearea.github.io/Glean/?tour=echo&lang=en&view=phone)
+
+**[Phone video · 36s](https://bearea.github.io/Glean/?tour=echo&lang=en&view=phone)** · [Full size](https://bearea.github.io/Glean/mobile-overview-en.png)
+
+<details>
+<summary>Downloads and credits</summary>
+
+[Library](https://bearea.github.io/Glean/mobile-library-en.png) · [Replay](https://bearea.github.io/Glean/mobile-en.png) · [Daily Echo](https://bearea.github.io/Glean/mobile-echo-en.png) · [Videos and subtitles](https://github.com/bearea/Glean/releases/tag/v0.1.2)
+
+The demos use fictional notes and synthetic English audio. Daily Echo uses scripted model responses. The English and Chinese editions share the narration and have localized screens and captions. The interactive sample runs in your browser.
+
+</details>
 
 ## Quick start
 
@@ -70,28 +86,18 @@ It installs locked dependencies, builds the web client and starts a single serve
 
 ## What you can do
 
-| Workflow | Without a model | Optional provider |
-| --- | --- | --- |
-| Record | Capture, pause, resume, recover unsynced audio on the same device and replay | Stream speech to Doubao for live text |
-| Import | Store audio, attach timed captions or add text, Markdown, HTML, DOCX and illustrated archives | Transcribe files via an OpenAI-compatible endpoint or Doubao. Use a vision model for images |
-| Find the source | Search words and phrases, open cited versions and replay timed passages | Ask questions across selected notes and inspect the sources in the answer |
-| Review | Read verbatim excerpts and organize notes into folders | Generate minutes, decisions, action items and mind maps |
-| Daily Echo | Reopen reviews, check evidence and follow links between days | Review yesterday on demand, schedule a daily review or track what happened to an earlier plan |
-| Identify speakers | Edit speaker labels when a transcript contains them | Opt in to voice enrollment for matching during Doubao file transcription |
+### Without an API key
 
-[Desktop screenshot](docs/assets/desktop-en.png) · [Provider settings](docs/assets/providers-en.png)
+- **Capture audio.** Record, pause, resume and replay. Recover unsynced audio on the same device.
+- **Organize a library.** Import audio, timed captions, plain text, Markdown, HTML, DOCX or illustrated archives. Group notes in folders and edit existing speaker labels.
+- **Check a source.** Search transcripts, jump to a timestamp, read the quoted version or follow a link between daily reviews.
 
-### On your phone
+### With a provider
 
-Open Glean in your phone’s browser over [HTTPS](docs/operations.md#https). Tap the microphone to record, tap a timestamp to replay a line, or open **Echo** at the top right to follow a decision across days.
+- **Transcribe speech.** Use an OpenAI-compatible service or Doubao for files. Doubao also supports live transcription, dictation and optional voice matching with consent.
+- **Review notes.** Ask questions across selected sources. Generate minutes, action items, decisions, mind maps or daily reviews. A vision model can read images in your documents.
 
-<p align="center">
-  <a href="docs/assets/mobile-library-en.png"><img src="docs/assets/mobile-library-en.png" width="30%" alt="Mobile library with the microphone at bottom right and Echo at top right"></a>
-  <a href="docs/assets/mobile-en.png"><img src="docs/assets/mobile-en.png" width="30%" alt="Playing the line about offline saves at 00:06 in dark mode"></a>
-  <a href="https://bearea.github.io/Glean/?tour=echo&amp;lang=en&amp;view=phone"><img src="docs/assets/mobile-echo-en.png" width="30%" alt="Daily Echo on a phone with Monday’s test result under Sunday’s plan"></a>
-</p>
-
-**[Watch Daily Echo on a phone · 36 seconds](https://bearea.github.io/Glean/?tour=echo&lang=en&view=phone)**
+[Desktop view](https://bearea.github.io/Glean/desktop-en.png) · [Provider settings](https://bearea.github.io/Glean/providers-en.png)
 
 ## Bring your own providers
 
