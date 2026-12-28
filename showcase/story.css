@@ -155,3 +155,13 @@ h1 span {
   display: inline-block;
   max-width: 100%;
 }
+article pre,
+main pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 0.88em;
+  user-select: all;
+}

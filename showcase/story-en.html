@@ -71,6 +71,90 @@
   seven days. It revisits days eight through fourteen at most once a week. That works for a Monday
   test. I wouldn’t count on it for a decision due next quarter.
 </p>
+<h2>I also use Glean from Codex</h2>
+<p>
+  I’ve spent most of this post showing you the Glean interface and managed to leave out a place
+  where I use it quite a bit. The Codex chat box.
+</p>
+<p>
+  Say I’m trying to remember why I cut a feature from Glean. Git will happily show me every line I
+  deleted. The reason might be buried in a long Codex session where I tried a few versions, didn’t
+  like any of them and said “let’s leave it there.”
+</p>
+<p>I’m unlikely to sit down and write a design doc about that.</p>
+<p>
+  So I wrote a skill to do the filing for me. Here’s what I could type at the end of the session
+  where I worked on importing articles with screenshots.
+</p>
+<blockquote>
+  $glean-sync Save a note about this session in Glean. Include why we only packed images referenced
+  in the article, which tests we ran and what we haven’t tried. Show me the draft first.
+</blockquote>
+<p>
+  One of the tests puts an extra file called private.png next to the screenshot. The article never
+  mentions it. Open the ZIP and you should find just document.md and images/figure.png. Now replace
+  figure.png with a symlink to private.png. This time the packer should refuse to create the ZIP at
+  all.
+</p>
+<p>
+  Both checks are in the repo. A commit subject like “Support illustrated imports” wouldn’t jog my
+  memory about either of them a couple of months from now.
+</p>
+<p>Next time I can start a fresh Codex session, or open Claude Code and ask:</p>
+<blockquote>
+  Look up the illustrated import work in Glean. Someone wants to upload the whole image folder.
+  Check the current code against the old note. What would go wrong? Leave the code alone for now.
+</blockquote>
+<p>
+  The agent can pull up the reason we saved, find the test and check what actually happens to
+  private.png today. If the implementation has changed, I’d like to hear that my note is out of
+  date.
+</p>
+<h3>What I keep</h3>
+<p>
+  I sometimes say Glean knows everything about me. I’m thinking mostly of the things I’d never think
+  to write down, like the ideas I dropped.
+</p>
+<p>
+  A useful end-of-day job for Codex is to go through the work on one project. A commit ID is plenty
+  for the diff. Spend the space on why I made the change and where I got stuck. In the morning, read
+  yesterday’s Daily Echo and check for updates. If I said “let’s put this off,” find out why before
+  putting it back on my list.
+</p>
+<p>
+  Sometimes the useful part of a page I have open in Chrome is two screenshots halfway down. I can
+  give the agent that section and the images and ask it to translate the instructions into Chinese,
+  keep the English button labels and save each screenshot under the right step in Glean. Later I can
+  find it with the one button name I remember from the caption.
+</p>
+<p>
+  For email, approval tickets or texts, I’d try one ongoing project first. Pick a few starred
+  messages and one ticket. Ask Codex “What’s holding this up? When did it last move? Show me the
+  original wording.” A few days of that should tell you what’s worth syncing regularly.
+</p>
+<h3>Try it</h3>
+<p>
+  I split the parts I use into two skills. glean-notebook looks up sources, reads Daily Echo and
+  imports illustrated notes. glean-sync prepares selected records for local review before you write
+  them. Once Glean is running, install both on your agent machine.
+</p>
+<pre><code>npx -y skills@1.12.2 add bearea/Glean -g -a codex claude-code --skill glean-notebook glean-sync -y
+</code></pre>
+<p>
+  Open Settings → Glean access keys and follow the guide below to connect to your server. Try a
+  read-only key and look up something you remember. Add import permission when you’re ready to save
+  notes. Point both agents at the same library.
+</p>
+<p>
+  You’ll still need to connect your own email tool or hand the agent a few messages. You set the
+  schedule too. I included two prompts you can adapt, three sample records and an article with a
+  screenshot.
+</p>
+<p>
+  <a href="https://github.com/bearea/Glean/blob/main/docs/agents.md"
+    >Setup, illustrated imports and scheduled jobs</a
+  >
+</p>
 <h2>Check the sentence before the promise</h2>
 <p>
   <a href="https://bearea.github.io/Glean/#demo">Try the recording</a>. Search for
